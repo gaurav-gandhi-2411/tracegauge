@@ -6,12 +6,12 @@ conventions.
 
 A note on version numbers: the published PyPI artifacts are `0.1.0`, `0.3.0`, `0.3.1`, `0.5.0`,
 `0.6.0`, `0.7.0`, `0.7.1`, `0.8.0`, `0.10.0`, `0.10.1`, `0.10.2`, `0.11.0`, `0.11.1`, `0.12.0`,
-`0.12.1`, `0.12.2`, `0.12.3`, `0.12.4`, `0.13.0`, `0.14.0`, `0.15.0`, `0.16.0`, `0.17.0`, and `0.17.1` (the current release; the earlier ones confirmed live against PyPI's own JSON API;
+`0.12.1`, `0.12.2`, `0.12.3`, `0.12.4`, `0.13.0`, `0.14.0`, `0.15.0`, `0.16.0`, `0.17.0`, `0.17.1`, and `0.17.2` (the current release; the earlier ones confirmed live against PyPI's own JSON API;
 this note previously stopped enumerating at `0.10.2` for four releases running — corrected here
 rather than left standing, per the same "nothing re-checks this note against reality" gap
 RELEASING.md's own incident section already names). Versions `0.2.0` and `0.4.0` were built and
 tagged internally but never published to PyPI. `0.9.0` is built, tested, and committed, but
-**deliberately not published** — see its entry for why (corpus stays dormant). `0.17.1` is the
+**deliberately not published** — see its entry for why (corpus stays dormant). `0.17.2` is the
 **current release**.
 
 `0.12.3`, `0.12.4` and `0.13.0` are **yanked** on PyPI (reason: "ImportError on Python 3.10 (datetime.UTC); fixed in
@@ -20,6 +20,34 @@ installs (`pip install tracegauge`, `tracegauge<0.14`) but not from an exact pin
 still installs, with pip's yanked-release warning. Checked against the real index on 2026-10-09.
 
 ## [Unreleased]
+
+## [0.17.2] - 2026-12-17 — prices for Claude Fable 5.2 and Mythos 5.2; no maintainer email in the package
+
+- **Fixed (prices):** 0.17.1 left Claude Fable 5.2 and Claude Mythos 5.2 turns unpriced (excluded from
+  `total_usd`). Both are now priced at $8 / $40 per MTok, cache hits at 0.025x ($0.20), fast mode at
+  $16 / $80, and 1.1x for `inference_geo: "us"`; dated and suffixed model ids resolve to them.
+- **Changed (prices):** Opus 4.8 no longer has fast-mode rates. Anthropic's pricing page stopped listing
+  them (first seen 2026-12-07), so a `speed: "fast"` turn on Opus 4.8 is now priced at the standard rate
+  and reported in the cost note as a fast request on a model without fast rates. A session recorded while
+  Opus 4.8 fast mode was billed at $10 / $50 now shows less than was billed for those turns.
+- **Changed (prices):** Opus 4.1, Opus 4, Sonnet 4.5 and Sonnet 4 are marked retired, with the dates from
+  Anthropic's model-deprecations page (2026-08-05, 2026-06-15, 2026-11-30, 2026-06-15). They are still
+  priced, so older sessions keep their cost, and are exempt from the 90-day freshness check.
+- **Changed (prices):** every active entry was re-checked against the official pricing page on
+  2026-12-17 (saved copy, sha256 `723e71f5…db700d`); no other rate changed.
+- **Changed:** `tracegauge impact` on an empty store now says to run `tracegauge score` or
+  `tracegauge serve` first (#10). Contributed by kshivam4781 (#37), with a regression test.
+- **Docs:** `docs/digest_schema.md` lists the `TurnDigest`/`SessionDigest` fields that were missing (#11),
+  contributed by kshivam4781 (#38); the `request_count` row was reworded afterwards (#46).
+- **Tests:** unit tests for the cache-tier parser and its clamp (#13) and for the secret-redaction
+  patterns (#12), contributed by kshivam4781 (#39, #40).
+- **Security contact:** SECURITY.md now asks for reports through GitHub private vulnerability reporting
+  (enabled on the repository) instead of email; CODE_OF_CONDUCT.md points to the maintainer's GitHub
+  profile.
+- **Package metadata:** `authors` in `pyproject.toml` carries the name only, so this release's PyPI
+  metadata has no author email.
+- **Maintenance:** a failing weekly price check or daily PyPI canary now opens (or updates) one GitHub
+  issue assigned to the maintainer and closes it on the next green run (#44).
 
 ## [0.17.1] - 2026-10-20 — a malformed or null usage field no longer aborts scoring a session
 
