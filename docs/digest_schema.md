@@ -88,7 +88,7 @@ Reconstructed by `_reconstruct_digest()` in `layer2_judge.py` before calling the
 | `cache_creation` | int | optional | Cache-write tokens for this turn, a subset of `token_count_input`; used for cost only |
 | `model` | string | optional | Model id string of this turn's response, e.g. `"claude-sonnet-4-6"`; used for cost price lookup |
 | `server_tool_use` | dict[str, int] \| None | optional | Raw `usage.server_tool_use` counts from the API response (e.g. `{"web_search_requests": 2}`), when present and non-empty; `None` when the field was absent on this turn's raw usage. Priced by `tracegauge.cost` |
-| `request_count` | int | optional | API requests this turn stands for: `1` for a real turn, more for an aggregated subagent turn; needed for models billed per request |
+| `request_count` | int | optional | API requests this turn stands for: `1` for a real turn, more for an aggregated subagent turn; needed because tiered models are priced per request (Haiku 5.5's long-context rates apply to each request over 100,000 prompt tokens) |
 | `cache_creation_1h` | int | optional | Part of `cache_creation` written with the 1-hour cache TTL (billed at 2x the input rate) |
 | `cache_creation_tier_known` | int | optional | How many `cache_creation` tokens the 5-minute/1-hour split accounts for; the remainder is priced at the 5-minute rate as a conservative default |
 | `speed` | string | optional | Per-request billing modifier: `"fast"` or `""` (standard/absent) |
