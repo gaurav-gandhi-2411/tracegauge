@@ -56,6 +56,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
+      # Assigned to the repository owner: an issue opened by github-actions[bot] notifies only
+      # repo watchers, and the owner was not watching (2026-12 audit). Assignment makes it a
+      # participating notification. Same mechanism as scripts/ci_alert_issue.sh, kept inline
+      # because this workflow deliberately never checks out the repository.
       - name: Open or update an issue on failure
         if: failure()
         env:
@@ -70,6 +74,8 @@ jobs:
           Triggered: ${{ github.event_name }}"
           if [ -n "${{ steps.existing.outputs.number }}" ]; then
             gh issue comment "${{ steps.existing.outputs.number }}" --repo "$GITHUB_REPOSITORY" --body "$BODY"
+            gh issue edit "${{ steps.existing.outputs.number }}" --repo "$GITHUB_REPOSITORY" \
+              --add-assignee "$GITHUB_REPOSITORY_OWNER"
           else
             gh label create pypi-canary-failure --repo "$GITHUB_REPOSITORY" \
               --description "Opened automatically by the daily PyPI-install canary workflow" \
@@ -77,11 +83,12 @@ jobs:
             gh issue create --repo "$GITHUB_REPOSITORY" \
               --title "PyPI canary failed: clean install/quickstart broken" \
               --label pypi-canary-failure \
+              --assignee "$GITHUB_REPOSITORY_OWNER" \
               --body "$BODY"
           fi
 
       - name: Close stale canary-failure issue on recovery
-        if: success() && github.event_name == 'schedule'
+        if: success() && github.event.inputs.simulate_failure != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -89,7 +96,7 @@ jobs:
             --state open --json number --jq '.[0].number // empty')
           if [ -n "$number" ]; then
             gh issue comment "$number" --repo "$GITHUB_REPOSITORY" \
-              --body "Canary passed on the next scheduled run -- closing. Re-opens automatically if it fails again."
+              --body "Canary passed on the next run -- closing. Re-opens automatically if it fails again."
             gh issue close "$number" --repo "$GITHUB_REPOSITORY"
           fi
 

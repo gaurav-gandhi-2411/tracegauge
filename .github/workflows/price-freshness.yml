@@ -41,14 +41,23 @@ on:
   schedule:
     - cron: "0 8 * * 1" # every Monday 08:00 UTC
   workflow_dispatch:
+    inputs:
+      inject_failure:
+        description: "Run the vendor check against an old table fixture to test the alert path"
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: true
 
-# Least privilege: the job only checks out the repository and runs read-only checks.
+# Least privilege: read the repository; issues: write only for the alert issue below.
+# 2026-12: this check was red for five weeks (2026-11-16 .. 2026-12-15) and nobody saw it, so a
+# failure now opens (or comments on) ONE issue labelled price-check, assigned to the owner, with
+# the checks' output; the next green run closes it. See scripts/ci_alert_issue.sh.
 permissions:
   contents: read
+  issues: write
 
 jobs:
   price-freshness:
@@ -70,10 +79,27 @@ jobs:
         run: uv sync --frozen
 
       - name: Check price table freshness
-        run: uv run python scripts/check_price_freshness.py
+        shell: bash
+        run: |
+          set -o pipefail
+          uv run python scripts/check_price_freshness.py 2>&1 | tee "$RUNNER_TEMP/freshness.txt"
 
+      # Runs even when the freshness step failed, so the alert carries both outputs.
+      # inject_failure (workflow_dispatch only) checks a 2026-08 table fixture instead of the
+      # bundled one: a real, known mismatch, without editing anything.
       - name: Check price table against Anthropic's own published page
-        run: uv run python scripts/check_price_table_vs_vendor.py
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          INJECT_FAILURE: ${{ inputs.inject_failure }}
+        run: |
+          set -o pipefail
+          args=()
+          if [ "$INJECT_FAILURE" = "true" ]; then
+            args=(--prices tests/fixtures/pricing/prices_b261c4b.json)
+          fi
+          uv run python scripts/check_price_table_vs_vendor.py "${args[@]}" 2>&1 \
+            | tee "$RUNNER_TEMP/vendor.txt"
 
       # Advisory only (continue-on-error): LiteLLM's community price file (MIT, fetched at
       # runtime, never vendored) often lists a new Claude model before this table does. A
@@ -83,5 +109,37 @@ jobs:
       - name: Cross-check against LiteLLM (advisory, non-fatal)
         continue-on-error: true
         run: uv run python scripts/check_prices_vs_litellm.py --strict
+
+      - name: Open or update the price-check issue
+        if: ${{ failure() }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          INJECT_FAILURE: ${{ inputs.inject_failure }}
+        run: |
+          body="$RUNNER_TEMP/issue.md"
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          {
+            echo "The price-table check failed on $run_url (event: $EVENT, inject_failure: ${INJECT_FAILURE:-false})."
+            echo
+            echo "Fix: re-read https://platform.claude.com/docs/en/about-claude/pricing and update"
+            echo "tracegauge/data/prices.json (see RELEASING.md). This issue closes on the next green run."
+            for f in freshness vendor; do
+              echo
+              echo "### $f"
+              echo '```'
+              if [ -f "$RUNNER_TEMP/$f.txt" ]; then head -c 20000 "$RUNNER_TEMP/$f.txt"; else echo "(step did not run)"; fi
+              echo '```'
+            done
+          } > "$body"
+          bash scripts/ci_alert_issue.sh open price-check "Price table check failing" "$body"
+
+      - name: Close the price-check issue on a green run
+        if: ${{ success() && inputs.inject_failure != true }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/ci_alert_issue.sh close price-check
 
 # Re-saved when the repository was recreated (2026-10): GitHub registers a workflow only when a push changes its file.
