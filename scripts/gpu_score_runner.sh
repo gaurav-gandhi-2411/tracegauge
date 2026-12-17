@@ -142,8 +142,8 @@ if [ -z "${GITHUB_TOKEN:-}" ]; then
     echo "    gcloud compute scp <your-vm>:/opt/scoring/repo/data/judge_scores.jsonl data/judge_scores.jsonl --zone=us-central1-a --project=<your-gcp-project>"
 else
     echo "[$(date)] GITHUB_TOKEN set. Pushing judge_scores.jsonl to GitHub..."
-    git config user.email "gaurav.gandhi2411@gmail.com"
-    git config user.name "gaurav-gandhi-2411"
+    # Commit identity is inherited from GIT_AUTHOR_*/GIT_COMMITTER_* or this machine's git config;
+    # nothing is hard-coded here (git commit fails loudly if neither is set).
     git add data/judge_scores.jsonl
     git commit -m "feat(data): 69-session GPU calibration scores (qwen3:30b-a3b v3 us-central1 L4)"
     # Pipe through sed so the token is redacted if git ever echoes the URL in diagnostics.

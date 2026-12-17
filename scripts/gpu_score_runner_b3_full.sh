@@ -139,8 +139,8 @@ if [ -z "${GITHUB_TOKEN:-}" ]; then
     echo "  Retrieve manually:"
     echo "  gcloud compute scp <your-vm>:/opt/scoring/repo/data/pool_judge_scores_m2.jsonl data/pool_judge_scores_m2.jsonl --zone=asia-east1-a --project=<your-gcp-project>"
 else
-    git config user.email "gaurav.gandhi2411@gmail.com"
-    git config user.name "gaurav-gandhi-2411"
+    # Commit identity is inherited from GIT_AUTHOR_*/GIT_COMMITTER_* or this machine's git config;
+    # nothing is hard-coded here (git commit fails loudly if neither is set).
     git add data/pool_judge_scores_m2.jsonl
     git commit -m "feat(data): B3 Gemma3-27B judge scores (pool, 143 sessions)"
     git push "https://${GITHUB_TOKEN}@github.com/gaurav-gandhi-2411/tracegauge.git" master 2>&1 \
