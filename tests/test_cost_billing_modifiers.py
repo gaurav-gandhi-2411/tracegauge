@@ -6,7 +6,9 @@ from __future__ import annotations
 """Web search, fast mode and US-only inference are priced (COST_VERSION 3).
 
 Every expected dollar figure is computed by hand from the per-MTok rates of the saved official
-pricing page (sha256 67904e280b595d31f373c857844ed380072ae79d280d8f385640b5992d337ca9), with the
+pricing page (sha256 67904e280b595d31f373c857844ed380072ae79d280d8f385640b5992d337ca9; the 0.17.2
+fast-mode set follows the 2026-12-17 page, sha256
+723e71f57cc9ba6f3c96ea5de4c09f369375e40f4baf46e14013563951db700d), with the
 arithmetic in the comment above each test -- never by calling the code under test. Synthetic
 records only.
 """
@@ -164,17 +166,20 @@ def test_fast_opus_5_5_prices_all_four_token_types_at_fast_rates() -> None:
 
 @pytest.mark.parametrize(
     ("model", "in_rate", "out_rate"),
-    [("claude-opus-5", 10.0, 50.0), ("claude-opus-4-8", 10.0, 50.0)],
+    [("claude-opus-5", 10.0, 50.0)],
 )
-def test_fast_opus_5_and_4_8_are_ten_and_fifty(model: str, in_rate: float, out_rate: float) -> None:
+def test_fast_opus_5_is_ten_and_fifty(model: str, in_rate: float, out_rate: float) -> None:
     # 1M fresh in + 100k out: 1M*10 = 10.00 + 0.1M*50 = 5.00 -> 15.00
     tc = compute_turn_cost(_turn(model, fresh=1_000_000, out=100_000, speed="fast"), PRICES)
     assert tc.total_usd == pytest.approx(15.00, rel=1e-9)
 
 
-@pytest.mark.parametrize("model", ["claude-opus-4-7", "claude-opus-4-6", "claude-sonnet-4-6"])
+@pytest.mark.parametrize(
+    "model", ["claude-opus-4-8", "claude-opus-4-7", "claude-opus-4-6", "claude-sonnet-4-6"]
+)
 def test_fast_on_a_model_without_fast_rates_is_priced_standard_and_counted(model: str) -> None:
-    # Opus 4.7 / 4.6 and Sonnet 4.6: $5 (sonnet $3) in. Opus: 1M*5 + 0.1M*25 = 5.00 + 2.50 = 7.50;
+    # Opus 4.8 lost its fast rates in 0.17.2 (the 2026-12-17 page no longer lists them).
+    # Opus 4.8 / 4.7 / 4.6 and Sonnet 4.6: $5 (sonnet $3) in. Opus: 1M*5 + 0.1M*25 = 5.00 + 2.50 = 7.50;
     # sonnet-4-6: 1M*3 + 0.1M*15 = 3.00 + 1.50 = 4.50.
     expected = 4.50 if "sonnet" in model else 7.50
     tc = compute_turn_cost(_turn(model, fresh=1_000_000, out=100_000, speed="fast"), PRICES)
@@ -182,9 +187,14 @@ def test_fast_on_a_model_without_fast_rates_is_priced_standard_and_counted(model
     assert (tc.fast_requests, tc.fast_unsupported_requests) == (0, 1)
 
 
-def test_only_the_three_page_models_have_fast_rates() -> None:
+def test_only_the_four_page_models_have_fast_rates() -> None:
     with_fast = {k for k, v in PRICES["models"].items() if "fast_input_usd_per_mtok" in v}
-    assert with_fast == {"claude-opus-5-5", "claude-opus-5", "claude-opus-4-8"}
+    assert with_fast == {
+        "claude-fable-5-2",
+        "claude-mythos-5-2",
+        "claude-opus-5-5",
+        "claude-opus-5",
+    }
     without = {k for k, v in PRICES["models"].items() if "fast_output_usd_per_mtok" not in v}
     assert with_fast.isdisjoint(without)
 
@@ -244,8 +254,10 @@ def test_the_eligible_model_set_is_4_6_and_later() -> None:
         "claude-haiku-5-5",
         "claude-fable-5",
         "claude-fable-5-1",
+        "claude-fable-5-2",
         "claude-mythos-5",
         "claude-mythos-5-1",
+        "claude-mythos-5-2",
     }
 
 
@@ -264,10 +276,10 @@ def test_fast_and_geo_stack_multiplicatively_with_the_cache_multipliers() -> Non
     # opus-5-5 fast (25.20, see above) x 1.1 = 27.72.
     tc = compute_turn_cost(_big("claude-opus-5-5", speed="fast", geo="us"), PRICES)
     assert tc.total_usd == pytest.approx(27.72, rel=1e-9)
-    # opus-4-8 fast $10/$50, read 0.1x = $1.00, 5m write $12.50, 1h write $20:
+    # opus-5 fast $10/$50, read 0.1x = $1.00, 5m write $12.50, 1h write $20:
     #   fresh 10.00 + read 2.00 + write (0.6M*12.5 + 0.4M*20 = 7.50 + 8.00) + out 5.00 = 32.50;
     #   x1.1 = 35.75
-    tc2 = compute_turn_cost(_big("claude-opus-4-8", speed="fast", geo="us"), PRICES)
+    tc2 = compute_turn_cost(_big("claude-opus-5", speed="fast", geo="us"), PRICES)
     assert tc2.total_usd == pytest.approx(35.75, rel=1e-9)
 
 
@@ -294,7 +306,7 @@ def test_session_notes_count_requests_and_name_the_unsupported_cases() -> None:
         _turn("claude-opus-4-6", fresh=1000, speed="fast"),
         _turn("claude-sonnet-4-6", fresh=1000, stu={"web_search_requests": 7}),
     ]
-    sub = [_turn("claude-opus-4-8", fresh=1000, speed="fast", geo="us", requests=3)]
+    sub = [_turn("claude-opus-5", fresh=1000, speed="fast", geo="us", requests=3)]
     sc = compute_session_cost(_session(main, sub), PRICES)
     assert (sc.fast_requests, sc.fast_unsupported_requests) == (1 + 3, 1)
     assert (sc.geo_us_requests, sc.geo_us_unsupported_requests) == (3, 1)

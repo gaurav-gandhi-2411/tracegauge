@@ -1,8 +1,8 @@
 {
-  "as_of": "2026-10-09",
+  "as_of": "2026-12-17",
   "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-  "note": "Per-million-token USD rates. Cache multipliers are relative to each model's input rate. Every active (non-retired) entry below was re-verified on 2026-10-09 against source_url's markdown export (input, output, 5m/1h cache write and cache-hit columns, via scripts/check_price_table_vs_vendor.py; per-model cache_read_multiplier = the page's 0.05x / 0.025x footnotes; long_context = Haiku 5.5's >100k-prompt tier), after an earlier pass on 2026-08-15 (fixing an audit finding that claude-opus-5/claude-sonnet-5 were missing and silently fell through to a stale default-model rate — see CHANGELOG.md 0.10.2). Each model entry carries its own 'as_of'/'source_url' for the staleness guard (tracegauge/cost.py's check_price_table_staleness, ported from adk-tracegauge's STALE_THRESHOLD_DAYS concept) — an entry without its own 'as_of' inherits the table-level date above. Retired models (marked 'retired': true) are exempt from the staleness guard: Anthropic no longer changes pricing for a retired model, so 'is this stale' doesn't apply — they're kept only to price historical sessions recorded before retirement, and their rates are the last-published figures at time of retirement, not re-verified against a live page that no longer lists them.",
-  "billing_modifiers_note": "Checked against the saved official pricing page (sha256 67904e280b595d31f373c857844ed380072ae79d280d8f385640b5992d337ca9, retrieved 2026-10-10) by scripts/check_price_table_vs_vendor.py. server_tool_rates.web_search_usd_per_1000: web search is $10 per 1,000 searches on top of token costs. fast_input_usd_per_mtok / fast_output_usd_per_mtok (only Opus 5.5, Opus 5, Opus 4.8): fast-mode rates for usage.speed == 'fast'; cache multipliers stack on them. geo_us_multiplier (Claude 4.6 and later, i.e. every model here except Opus 4.5 and older, Sonnet 4.5 and older, Haiku 4.5 and older): 1.1x on every token category for usage.inference_geo == 'us'. A model without the field is priced standard for that dimension.",
+  "note": "Per-million-token USD rates. Cache multipliers are relative to each model's input rate. Every entry the page still lists was re-verified on 2026-12-17 against source_url's markdown export (sha256 723e71f57cc9ba6f3c96ea5de4c09f369375e40f4baf46e14013563951db700d; input, output, 5m/1h cache write and cache-hit columns, via scripts/check_price_table_vs_vendor.py; per-model cache_read_multiplier = the page's 0.05x / 0.025x footnotes; long_context = Haiku 5.5's >100k-prompt tier), after earlier passes on 2026-10-09 and 2026-08-15 (fixing an audit finding that claude-opus-5/claude-sonnet-5 were missing and silently fell through to a stale default-model rate — see CHANGELOG.md 0.10.2). Each model entry carries its own 'as_of'/'source_url' for the staleness guard (tracegauge/cost.py's check_price_table_staleness, ported from adk-tracegauge's STALE_THRESHOLD_DAYS concept) — an entry without its own 'as_of' inherits the table-level date above. Retired models (marked 'retired': true) are exempt from the staleness guard: Anthropic no longer changes pricing for a retired model, so 'is this stale' doesn't apply — they're kept only to price historical sessions recorded before retirement, and their rates are the last-published figures at time of retirement. Retired models the page still lists with a 'retired' label (Opus 4.1, Opus 4, Sonnet 4.5, Sonnet 4 as of 2026-12-17) are still compared against the page by the vendor check; retired models the page no longer lists are not re-verified.",
+  "billing_modifiers_note": "Checked against the saved official pricing page (sha256 723e71f57cc9ba6f3c96ea5de4c09f369375e40f4baf46e14013563951db700d, retrieved 2026-12-17; previously 67904e280b595d31f373c857844ed380072ae79d280d8f385640b5992d337ca9, retrieved 2026-10-10) by scripts/check_price_table_vs_vendor.py. server_tool_rates.web_search_usd_per_1000: web search is $10 per 1,000 searches on top of token costs. fast_input_usd_per_mtok / fast_output_usd_per_mtok (only Fable 5.2, Mythos 5.2, Opus 5.5, Opus 5; the page stopped listing Opus 4.8 fast mode by 2026-12-07, so its fast rates were removed in 0.17.2 and an Opus 4.8 fast turn is priced at the standard rate): fast-mode rates for usage.speed == 'fast'; cache multipliers stack on them. geo_us_multiplier (Claude 4.6 and later, i.e. every model here except Opus 4.5 and older, Sonnet 4.5 and older, Haiku 4.5 and older): 1.1x on every token category for usage.inference_geo == 'us'. A model without the field is priced standard for that dimension.",
   "server_tool_rates": {
     "web_search_usd_per_1000": 10.0
   },
@@ -12,12 +12,34 @@
     "write_1hr": 2.0
   },
   "models": {
+    "claude-fable-5-2": {
+      "input_usd_per_mtok": 8.0,
+      "output_usd_per_mtok": 40.0,
+      "fast_input_usd_per_mtok": 16.0,
+      "fast_output_usd_per_mtok": 80.0,
+      "geo_us_multiplier": 1.1,
+      "cache_read_multiplier": 0.025,
+      "as_of": "2026-12-17",
+      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "note": "Added 2026-12-17 (0.17.2). Cache hits are 0.025x base input ($0.20/MTok), not the table-wide 0.1x (page footnote 1). Fast mode ($16/$80 per MTok) is priced from usage.speed == 'fast' via fast_*_usd_per_mtok."
+    },
+    "claude-mythos-5-2": {
+      "input_usd_per_mtok": 8.0,
+      "output_usd_per_mtok": 40.0,
+      "fast_input_usd_per_mtok": 16.0,
+      "fast_output_usd_per_mtok": 80.0,
+      "geo_us_multiplier": 1.1,
+      "cache_read_multiplier": 0.025,
+      "as_of": "2026-12-17",
+      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "note": "Added 2026-12-17 (0.17.2). Limited availability. Cache hits are 0.025x base input ($0.20/MTok), not the table-wide 0.1x (page footnote 1). Fast mode ($16/$80 per MTok) is priced from usage.speed == 'fast' via fast_*_usd_per_mtok."
+    },
     "claude-fable-5-1": {
       "input_usd_per_mtok": 10.0,
       "output_usd_per_mtok": 50.0,
       "geo_us_multiplier": 1.1,
       "cache_read_multiplier": 0.025,
-      "as_of": "2026-10-09",
+      "as_of": "2026-12-17",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "note": "Added 2026-10-09. Cache hits are 0.025x base input ($0.25/MTok), not the table-wide 0.1x (page footnote 1)."
     },
@@ -26,7 +48,7 @@
       "output_usd_per_mtok": 50.0,
       "geo_us_multiplier": 1.1,
       "cache_read_multiplier": 0.025,
-      "as_of": "2026-10-09",
+      "as_of": "2026-12-17",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "note": "Added 2026-10-09. Limited availability. Cache hits are 0.025x base input ($0.25/MTok), not the table-wide 0.1x (page footnote 1)."
     },
@@ -37,7 +59,7 @@
       "fast_output_usd_per_mtok": 40.0,
       "geo_us_multiplier": 1.1,
       "cache_read_multiplier": 0.05,
-      "as_of": "2026-10-09",
+      "as_of": "2026-12-17",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "note": "Added 2026-10-09. Cache hits are 0.05x base input ($0.20/MTok), not the table-wide 0.1x (page footnote 2). Fast mode ($8/$40 per MTok) is priced from usage.speed == 'fast' via fast_*_usd_per_mtok."
     },
@@ -46,7 +68,7 @@
       "output_usd_per_mtok": 10.0,
       "geo_us_multiplier": 1.1,
       "cache_read_multiplier": 0.05,
-      "as_of": "2026-10-09",
+      "as_of": "2026-12-17",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "note": "Added 2026-10-09. Cache hits are 0.05x base input ($0.10/MTok), not the table-wide 0.1x (page footnote 2)."
     },
@@ -59,7 +81,7 @@
         "input_usd_per_mtok": 0.50,
         "output_usd_per_mtok": 2.50
       },
-      "as_of": "2026-10-09",
+      "as_of": "2026-12-17",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "note": "Added 2026-10-09. Tiered per request: prompts over 100,000 tokens (input + cache reads + cache writes) are billed at the long_context rates; cache multipliers are unchanged (0.1x read, 1.25x/2x write)."
     },
@@ -67,7 +89,7 @@
       "input_usd_per_mtok": 10.0,
       "output_usd_per_mtok": 50.0,
       "geo_us_multiplier": 1.1,
-      "as_of": "2026-10-09",
+      "as_of": "2026-12-17",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "note": "Added 2026-08-15 (0.10.2, S1 fix). Anthropic's most capable widely released model. Cache-hit rate $1.00/Mtok = exactly 0.1x base input."
     },
@@ -75,7 +97,7 @@
       "input_usd_per_mtok": 10.0,
       "output_usd_per_mtok": 50.0,
       "geo_us_multiplier": 1.1,
-      "as_of": "2026-10-09",
+      "as_of": "2026-12-17",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "note": "Added 2026-08-15 (0.10.2, S1 fix). Same capabilities/pricing as claude-fable-5; limited availability (Project Glasswing). Cache-hit rate $1.00/Mtok = exactly 0.1x base input."
     },
@@ -85,7 +107,7 @@
       "fast_input_usd_per_mtok": 10.0,
       "fast_output_usd_per_mtok": 50.0,
       "geo_us_multiplier": 1.1,
-      "as_of": "2026-10-09",
+      "as_of": "2026-12-17",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "note": "Added 2026-08-15 (0.10.2, S1 fix) — this is the S1 audit's mainline finding: this model was previously MISSING from the table entirely and fell through to the claude-sonnet-4-6 default rate ($3/$15), undercharging every real Opus-5 call to ~60% of true cost. Current Claude flagship for complex agentic/coding work. Cache-hit rate $0.50/Mtok = exactly 0.1x base input."
     },
@@ -93,25 +115,23 @@
       "input_usd_per_mtok": 2.0,
       "output_usd_per_mtok": 10.0,
       "geo_us_multiplier": 1.1,
-      "as_of": "2026-10-09",
+      "as_of": "2026-12-17",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "note": "Added 2026-08-15 (0.10.2, S1 fix) — the S1 audit's mainline finding: this model was previously MISSING from the table entirely and fell through to the claude-sonnet-4-6 default rate ($3/$15), overcharging every real Sonnet-5 call by 50%. $2/$10 was announced as introductory pricing through 2026-08-31 with a scheduled increase to $3/$15 on 2026-09-01 — platform.claude.com's own dated note (id claude-sonnet-5-introductory-pricing), re-fetched 2026-08-15, states that increase 'will not occur' and $2/$10 'is now the standard price'. Deliberately no promo_until/standard_rate fields: this is a settled standard rate, not an active promo, despite the historical 'introductory pricing' language. The 90-day staleness guard still forces a routine re-check regardless. Cache-hit rate $0.20/Mtok = exactly 0.1x base input."
     },
     "claude-opus-4-8": {
       "input_usd_per_mtok": 5.0,
       "output_usd_per_mtok": 25.0,
-      "fast_input_usd_per_mtok": 10.0,
-      "fast_output_usd_per_mtok": 50.0,
       "geo_us_multiplier": 1.1,
-      "as_of": "2026-10-09",
+      "as_of": "2026-12-17",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "note": "Re-verified 2026-08-15, unchanged. Cache-hit rate $0.50/Mtok = exactly 0.1x base input."
+      "note": "Re-verified 2026-12-17, base rates unchanged. Cache-hit rate $0.50/Mtok = exactly 0.1x base input. Fast-mode rates ($10/$50) removed in 0.17.2: the page's fast-mode section no longer lists Opus 4.8 (first seen 2026-12-07), so a speed=fast turn on this model is now priced at the standard rate and counted as fast_unsupported."
     },
     "claude-opus-4-7": {
       "input_usd_per_mtok": 5.0,
       "output_usd_per_mtok": 25.0,
       "geo_us_multiplier": 1.1,
-      "as_of": "2026-10-09",
+      "as_of": "2026-12-17",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "note": "Re-verified 2026-08-15, unchanged."
     },
@@ -119,57 +139,69 @@
       "input_usd_per_mtok": 5.0,
       "output_usd_per_mtok": 25.0,
       "geo_us_multiplier": 1.1,
-      "as_of": "2026-10-09",
+      "as_of": "2026-12-17",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "note": "Re-verified 2026-08-15, unchanged."
     },
     "claude-opus-4-5": {
       "input_usd_per_mtok": 5.0,
       "output_usd_per_mtok": 25.0,
-      "as_of": "2026-10-09",
+      "as_of": "2026-12-17",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "note": "Re-verified 2026-08-15, unchanged."
     },
     "claude-opus-4-1": {
       "input_usd_per_mtok": 15.0,
       "output_usd_per_mtok": 75.0,
-      "as_of": "2026-10-09",
+      "as_of": "2026-12-17",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "note": "Re-verified 2026-08-15, unchanged. Retired except on Bedrock/Google Cloud, but still listed with active pricing on the current page (not marked 'retired' here since it's still resolvable and priced)."
+      "retired": true,
+      "retired_on": "2026-08-05",
+      "retired_source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "note": "Retired on the Claude API Aug 5, 2026 (deprecations page, retrieved 2026-12-17); still listed on the pricing page as 'retired, except on Claude Models on Google Cloud (Google managed) and Bedrock' with unchanged rates. Marked retired in 0.17.2: exempt from the staleness guard, still priced and still compared against the page by the vendor check."
     },
     "claude-opus-4": {
       "input_usd_per_mtok": 15.0,
       "output_usd_per_mtok": 75.0,
-      "as_of": "2026-10-09",
+      "as_of": "2026-12-17",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "note": "Re-verified 2026-08-15, unchanged. Retired except on Google Cloud, but still listed with active pricing on the current page."
+      "retired": true,
+      "retired_on": "2026-06-15",
+      "retired_source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "note": "Retired on the Claude API Jun 15, 2026 (deprecations page, retrieved 2026-12-17); still listed on the pricing page as 'retired, except on Claude Models on Google Cloud (Google managed)' with unchanged rates. Marked retired in 0.17.2: exempt from the staleness guard, still priced and still compared against the page by the vendor check."
     },
     "claude-sonnet-4-6": {
       "input_usd_per_mtok": 3.0,
       "output_usd_per_mtok": 15.0,
       "geo_us_multiplier": 1.1,
-      "as_of": "2026-10-09",
+      "as_of": "2026-12-17",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "note": "Re-verified 2026-08-15, unchanged. NOTE: this entry is no longer used as a silent fallback for unresolved model strings (0.10.2 fix, S1) — it is priced only when a turn's own model string actually resolves to it."
     },
     "claude-sonnet-4-5": {
       "input_usd_per_mtok": 3.0,
       "output_usd_per_mtok": 15.0,
-      "as_of": "2026-10-09",
+      "as_of": "2026-12-17",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "note": "Re-verified 2026-08-15, unchanged."
+      "retired": true,
+      "retired_on": "2026-11-30",
+      "retired_source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "note": "Retired on the Claude API Nov 30, 2026 (deprecations page, retrieved 2026-12-17); still listed on the pricing page as 'retired, except on Amazon Bedrock (bedrock-runtime)' with unchanged rates. Marked retired in 0.17.2: exempt from the staleness guard, still priced and still compared against the page by the vendor check."
     },
     "claude-sonnet-4": {
       "input_usd_per_mtok": 3.0,
       "output_usd_per_mtok": 15.0,
-      "as_of": "2026-10-09",
+      "as_of": "2026-12-17",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "note": "Added 2026-10-09 as an explicit entry (previously resolved to claude-sonnet-4-5 by prefix, same rate). Retired except on Bedrock/Google Cloud but still listed with pricing on the page."
+      "retired": true,
+      "retired_on": "2026-06-15",
+      "retired_source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "note": "Added 2026-10-09 as an explicit entry (previously resolved to claude-sonnet-4-5 by prefix, same rate). Retired on the Claude API Jun 15, 2026 (deprecations page, retrieved 2026-12-17); still listed on the pricing page as 'retired, except on Claude Models on Google Cloud (Google managed)' with unchanged rates. Marked retired in 0.17.2: exempt from the staleness guard, still priced and still compared against the page by the vendor check."
     },
     "claude-haiku-4-5": {
       "input_usd_per_mtok": 1.0,
       "output_usd_per_mtok": 5.0,
-      "as_of": "2026-10-09",
+      "as_of": "2026-12-17",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "note": "Re-verified 2026-08-15, unchanged."
     },
@@ -231,6 +263,8 @@
     }
   },
   "model_patterns": [
+    {"prefix": "claude-fable-5-2", "model_key": "claude-fable-5-2"},
+    {"prefix": "claude-mythos-5-2", "model_key": "claude-mythos-5-2"},
     {"prefix": "claude-sonnet-4-6", "model_key": "claude-sonnet-4-6"},
     {"prefix": "claude-sonnet-4", "model_key": "claude-sonnet-4-5"},
     {"prefix": "claude-haiku-4-5", "model_key": "claude-haiku-4-5"},
