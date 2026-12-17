@@ -27,7 +27,8 @@ still installs, with pip's yanked-release warning. Checked against the real inde
   `total_usd`). Both are now priced at $8 / $40 per MTok, cache hits at 0.025x ($0.20), fast mode at
   $16 / $80, and 1.1x for `inference_geo: "us"`; dated and suffixed model ids resolve to them.
 - **Changed (prices):** Opus 4.8 no longer has fast-mode rates. Anthropic's pricing page stopped listing
-  them (first seen 2026-12-07), so a `speed: "fast"` turn on Opus 4.8 is now priced at the standard rate
+  them (first flagged by the weekly price check on 2026-12-07; the 2026-11-30 check still found
+  them), so a `speed: "fast"` turn on Opus 4.8 is now priced at the standard rate
   and reported in the cost note as a fast request on a model without fast rates. A session recorded while
   Opus 4.8 fast mode was billed at $10 / $50 now shows less than was billed for those turns.
 - **Changed (prices):** Opus 4.1, Opus 4, Sonnet 4.5 and Sonnet 4 are marked retired, with the dates from
