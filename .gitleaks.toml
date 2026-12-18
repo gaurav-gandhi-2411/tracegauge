@@ -14,3 +14,14 @@ targetRules = ["generic-api-key"]
 paths = ['''^tracegauge/cli\.py$''']
 regexTarget = "line"
 regexes = ['''getattr\(args, "api_judge_model", "claude-[a-z0-9.-]+"\)''']
+
+# Same shape of false positive in the price table: a model_patterns entry whose "model_key" value is
+# a model id (first tripped by "claude-mythos-5-2" in 0.17.2). Scoped by rule, path and an exact
+# prefix/model_key line whose values are both claude model ids, so any other line still scans.
+[[allowlists]]
+description = "prices.json model_patterns entry: model ids, not credentials."
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = ['''^tracegauge/data/prices\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*\{"prefix": "claude-[a-z0-9-]+", "model_key": "claude-[a-z0-9-]+"\},?\s*$''']

@@ -57,11 +57,12 @@ silently leaving searches out. Web fetch is free (no warning). Code execution st
 container time, which a transcript does not carry, so it keeps its `server_tool_warning`.
 
 **Fast mode.** `usage.speed == "fast"` replaces the input/output rates of the whole request with the model's
-`fast_input_usd_per_mtok` / `fast_output_usd_per_mtok`: Opus 5.5 $8 / $40, Opus 5 and Opus 4.8 $10 / $50 per
-MTok, across the full context window. The prompt-caching multipliers and the geo multiplier stack on top of the
-fast rates: a cache read is the fast input rate x that model's `cache_read_multiplier` (0.05 on Opus 5.5, 0.1 on
-Opus 5 and 4.8), a 5-minute write 1.25x and a 1-hour write 2x the fast input rate. Only those three models carry
-the fields. The page says fast mode "is not available on Claude Opus 4.7 (requests with `speed: "fast"` return an
+`fast_input_usd_per_mtok` / `fast_output_usd_per_mtok`: Fable 5.2 and Mythos 5.2 $16 / $80, Opus 5.5 $8 / $40,
+Opus 5 $10 / $50 per MTok, across the full context window. The prompt-caching multipliers and the geo multiplier stack on top of the
+fast rates: a cache read is the fast input rate x that model's `cache_read_multiplier` (0.025 on Fable/Mythos 5.2,
+0.05 on Opus 5.5, 0.1 on Opus 5), a 5-minute write 1.25x and a 1-hour write 2x the fast input rate. Only those
+four models carry the fields. Opus 4.8 carried them until 0.17.2; the page stopped listing Opus 4.8 fast mode by
+2026-12-07, so an Opus 4.8 fast record is now priced at the standard rate and counted as below. The page says fast mode "is not available on Claude Opus 4.7 (requests with `speed: "fast"` return an
 error) or Claude Opus 4.6 (requests run at standard speed and are billed at standard rates)", so a record with
 `speed == "fast"` on any model without fast rates is **priced at the standard rate and counted** in
 `SessionCost.fast_unsupported_requests`; the cost note says so.
@@ -70,7 +71,7 @@ error) or Claude Opus 4.6 (requests run at standard speed and are billed at stan
 and 1-hour cache writes, cache reads, and Haiku 5.5's long-context rates) by 1.1 for "Claude 4.6 and later
 models". Which models: each eligible model entry carries `geo_us_multiplier: 1.1`, an explicit list, not a
 version comparison at run time. Decisions: eligible are Opus 4.6, 4.7, 4.8, 5, 5.5; Sonnet 4.6, 5, 5.5; Haiku
-5.5; Fable 5, 5.1; Mythos 5, 5.1. **Not eligible** (priced standard, counted in
+5.5; Fable 5, 5.1, 5.2; Mythos 5, 5.1, 5.2. **Not eligible** (priced standard, counted in
 `geo_us_unsupported_requests`, and the page says earlier models reject the parameter): Opus 4.5, 4.1, 4;
 Sonnet 4.5, 4; Haiku 4.5 and 3.5; every retired model. Haiku 4.5 and Sonnet 4.5 are 4.5, which is before 4.6, so
 they are not eligible. `global`, `not_available`, null and an absent field are 1.0. The vendor check derives
@@ -94,7 +95,7 @@ turn of `tests/test_cost_billing_modifiers.py`, in USD.
 | Opus 5.5, fast | 8.00 + read 2M x (8 x 0.05) = 0.80 + writes (0.6M x 10 + 0.4M x 16 = 12.40) + out 0.1M x 40 = 4.00 | 25.20 |
 | Opus 5.5, fast + `us` | 25.20 x 1.1 | 27.72 |
 | Opus 4.8, `us` | (5.00 + 1.00 + 7.75 + 2.50 = 16.25) x 1.1 | 17.875 |
-| Opus 4.8, fast + `us` | (10.00 + 2.00 + 15.50 + 5.00 = 32.50) x 1.1 | 35.75 |
+| Opus 5, fast + `us` | (10.00 + 2.00 + 15.50 + 5.00 = 32.50) x 1.1 | 35.75 |
 | Sonnet 4.6, 20 searches, 1,000 in / 100 out | 0.003 + 0.0015 + 20 x 0.01 | 0.2045 |
 | Opus 4.6, `fast` | not a fast model: 1M x 5 + 0.1M x 25 | 7.50 (standard, counted) |
 | Haiku 4.5, `us` | not eligible: 1M x 1 + 0.1M x 5 | 1.50 (standard, counted) |

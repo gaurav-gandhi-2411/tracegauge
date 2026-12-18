@@ -27,7 +27,10 @@ from tracegauge.cost import load_price_table
 
 _PAGE = Path(__file__).parent / "fixtures" / "pricing" / "anthropic_pricing_2026-10-09_excerpt.md"
 _PAGE_TEXT = _PAGE.read_text(encoding="utf-8")
-_BUNDLED = Path(__file__).resolve().parent.parent / "tracegauge" / "data" / "prices.json"
+# The table that matched this saved page: tracegauge/data/prices.json as released in 0.17.1.
+# 0.17.2 moved the bundled table to the 2026-12-17 page; that pairing is covered by
+# tests/test_prices_2026_12.py. This module keeps testing the parser and comparator.
+_BUNDLED = Path(__file__).resolve().parent / "fixtures" / "pricing" / "prices_v0171.json"
 
 
 def _table() -> dict[str, Any]:
@@ -79,7 +82,7 @@ def test_the_bundled_table_matches_the_page_modifiers() -> None:
 def test_main_is_ok_on_the_saved_page_and_names_the_new_checks(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    assert main(["--page", str(_PAGE)]) == 0
+    assert main(["--page", str(_PAGE), "--prices", str(_BUNDLED)]) == 0
     assert "fast-mode rates" in capsys.readouterr().out
 
 

@@ -94,7 +94,7 @@ def test_bundled_table_loads_when_no_override(monkeypatch: pytest.MonkeyPatch) -
     with patch("tracegauge.cost.Path.home", return_value=Path("/nonexistent_temp_home_xyz")):
         table = load_price_table()
 
-    assert table["as_of"] == "2026-10-09"
+    assert table["as_of"] == "2026-12-17"
     assert "claude-sonnet-4-6" in table["models"]
 
 
