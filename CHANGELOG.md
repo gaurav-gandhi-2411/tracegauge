@@ -21,7 +21,7 @@ still installs, with pip's yanked-release warning. Checked against the real inde
 
 ## [Unreleased]
 
-## [0.17.2] - 2026-12-17 — prices for Claude Fable 5.2 and Mythos 5.2; no maintainer email in the package
+## [0.17.2] - 2026-12-18 — prices for Claude Fable 5.2 and Mythos 5.2; no maintainer email in the package
 
 - **Fixed (prices):** 0.17.1 left Claude Fable 5.2 and Claude Mythos 5.2 turns unpriced (excluded from
   `total_usd`). Both are now priced at $8 / $40 per MTok, cache hits at 0.025x ($0.20), fast mode at
@@ -49,6 +49,10 @@ still installs, with pip's yanked-release warning. Checked against the real inde
   metadata has no author email.
 - **Maintenance:** a failing weekly price check or daily PyPI canary now opens (or updates) one GitHub
   issue assigned to the maintainer and closes it on the next green run (#44).
+- **Maintenance:** the release workflow's canary gate accepts a passing manual canary run on `master`, at
+  most 3 days old, while the repository has no scheduled canary run at all, so a new or recreated
+  repository can release without waiting a day for the schedule. Once any scheduled run exists, only
+  scheduled runs count again (#33).
 
 ## [0.17.1] - 2026-10-20 — a malformed or null usage field no longer aborts scoring a session
 
