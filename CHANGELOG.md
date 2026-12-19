@@ -21,7 +21,7 @@ still installs, with pip's yanked-release warning. Checked against the real inde
 
 ## [Unreleased]
 
-## [0.17.2] - 2026-12-18 — prices for Claude Fable 5.2 and Mythos 5.2; no maintainer email in the package
+## [0.17.2] - 2026-12-19 — prices for Claude Fable 5.2 and Mythos 5.2; no maintainer email in the package
 
 - **Fixed (prices):** 0.17.1 left Claude Fable 5.2 and Claude Mythos 5.2 turns unpriced (excluded from
   `total_usd`). Both are now priced at $8 / $40 per MTok, cache hits at 0.025x ($0.20), fast mode at
