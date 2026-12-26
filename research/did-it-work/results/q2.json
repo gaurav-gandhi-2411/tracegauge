@@ -1,0 +1,128 @@
+{
+ "_meta": {
+  "script": "q2.py",
+  "seed": 42,
+  "attribution": "Contains information from SALT-NLP/SWE-chat, which is made available under the ODC Attribution License 1.0 (https://opendatacommons.org/licenses/by/1-0/). Baumann et al., 2026, arXiv:2604.20779.",
+  "min_cell": 5
+ },
+ "swe": {
+  "qualifying": {
+   "n_developers": 267,
+   "solo_qualifying": 34,
+   "developer_weeks": 2155.4
+  },
+  "events": {
+   "model": 1289,
+   "version": 2732,
+   "mcp": 1744,
+   "skills": 3448
+  },
+  "per_week": {
+   "model": {
+    "pooled_rate": 0.5980282040494641,
+    "median": 0.19329209443764186,
+    "mean": 0.783882604706424,
+    "median_ci": [
+     0.12599656140946958,
+     0.27928906989424307
+    ],
+    "mean_ci": [
+     0.5930636446754524,
+     1.031587118585937
+    ],
+    "n_developers": 267
+   },
+   "version": {
+    "pooled_rate": 1.267504308349989,
+    "median": 0.8735149411914972,
+    "mean": 1.471659154715993,
+    "median_ci": [
+     0.809529568868298,
+     1.0080623269069058
+    ],
+    "mean_ci": [
+     1.2449037709088224,
+     1.7018145469934813
+    ],
+    "n_developers": 267
+   },
+   "mcp": {
+    "pooled_rate": 0.8091242729730531,
+    "median": 0.0,
+    "mean": 1.2525548257134234,
+    "median_ci": [
+     0.0,
+     0.1742938723014314
+    ],
+    "mean_ci": [
+     0.8622093085028673,
+     1.7210126392882614
+    ],
+    "n_developers": 267
+   },
+   "skills": {
+    "pooled_rate": 1.5996906497769994,
+    "median": 0.5465215947106229,
+    "mean": 2.3852193428476807,
+    "median_ci": [
+     0.3233594195908475,
+     0.8238042456600987
+    ],
+    "mean_ci": [
+     1.7626991324819632,
+     3.087345560292719
+    ],
+    "n_developers": 267
+   },
+   "any": {
+    "pooled_rate": 4.274347435149505,
+    "median": 2.4982017079917016,
+    "mean": 5.893315927983521,
+    "median_ci": [
+     2.1077828228249547,
+     3.1274341077866947
+    ],
+    "mean_ci": [
+     4.738060431245798,
+     7.223707549426763
+    ],
+    "n_developers": 267
+   }
+  },
+  "confound": {
+   "events": 10915,
+   "with_other_within_3d": 10396,
+   "share": 0.9524507558405864,
+   "n_developers": 890,
+   "by_type": {
+    "model": {
+     "events": 1438,
+     "share": 0.9840055632823366,
+     "n_developers": 274
+    },
+    "version": {
+     "events": 2978,
+     "share": 0.9318334452652787,
+     "n_developers": 403
+    },
+    "mcp": {
+     "events": 2151,
+     "share": 0.9707112970711297,
+     "n_developers": 348
+    },
+    "skills": {
+     "events": 4348,
+     "share": 0.9471021159153634,
+     "n_developers": 668
+    }
+   }
+  },
+  "confound_config_types_exploratory": {
+   "events": 4416,
+   "with_other_within_3d": 3914,
+   "share": 0.886322463768116,
+   "n_developers": 458
+  },
+  "confound_scope": "all developer streams in the dataset (rates use qualifying devs only)"
+ }
+}
