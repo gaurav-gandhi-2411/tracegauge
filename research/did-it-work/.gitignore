@@ -1,0 +1,6 @@
+# per-session data must live outside the repo (scripts refuse --work inside it); belt and braces:
+work/
+*.jsonl
+.salt
+__pycache__/
+.venv/
