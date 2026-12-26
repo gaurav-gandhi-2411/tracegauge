@@ -1,6 +1,6 @@
 # Phase C feasibility: pre-registered operational definitions (written 2026-12-20, before any bar measurement)
 
-*Published copy. Edits to the private original: `[private]` replaces private paths, file names and one description of private data, and "G1" replaces the initials of the one developer. No definition, bar, threshold or date was changed.*
+*Published copy. Edits to the private original: `[private]` replaces private paths and file names, and "G1" replaces the initials of the one developer. The G1 bullet under the data sources is shortened: it no longer describes the private files, their de-duplication (by record `uuid`) or which projects were excluded. No other definition, and no bar, threshold or date, was changed.*
 
 The spec ([private]) fixes the questions, bars and decision rule. This file fixes the operational choices the spec leaves open. It was written after a field inventory (record types and counts only) and before computing any Q1–Q4 number. Any later change is listed in the [private] feasibility report, with its reason and both results.
 

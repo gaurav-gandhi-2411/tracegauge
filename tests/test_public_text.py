@@ -115,8 +115,8 @@ PRIVATE_REFERENCE_FILES = (
 PRIVATE_REFERENCE_DIRS = ("docs", "research")
 # The name CLAUDE.md is a marker because our working notes used to cite the maintainer's own private
 # rule file by it. It is also the public name of a file Claude Code loads, and edits to that file are
-# what these studies measure. Only the bare name is allowed, only under these folders: a numbered
-# rule, the maintainer's initials or a private path on the same line still fails.
+# what these studies measure. Only the bare name is allowed, only under these folders: the
+# other markers (a two- or three-digit rule number, initials, a private path) still fail there.
 CLAUDE_MD_SUBJECT_DIRS = ("research/did-it-work/",)
 
 

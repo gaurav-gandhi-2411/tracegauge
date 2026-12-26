@@ -11,8 +11,9 @@ looks like. Per file:
      developers;
   6. a suppressed cell carries no numbers and has no published sibling metric, because the hidden
      cell could be recovered by subtraction;
-  7. the P-10 overlap shares appear only as one median and one range over versions, in the
-     q5_c2.json cell whose exact keys are in P10_CELL, so a per-version row fails.
+  7. the P-10 overlap shares appear only as one median and one range over versions. q5_c2.json
+     must have exactly the expected keys, so a per-version row fails there under any name; in
+     the other files it fails under the P-10 key.
 
 Duplicate keys and anything in the folder that is not a .json file fail too.
 
@@ -98,6 +99,15 @@ P10_CELL = {
     "summary_median_over_transitions",
     f"{P10_SHARE}_range",
 }
+P10_TOP = {
+    "_meta",
+    "transitions_ge10",
+    "secondary_model_switch_same_version",
+    "secondary_targets_suppressed",
+    "secondary_targets_ge30",
+}
+P10_META = {"script", "seed", "attribution", "min_cell"}
+P10_SWITCH = {"target_model", "qualifying_devs"}
 P10_SUMMARY = {
     "model_mix_tvd",
     "repo_mix_tvd",
@@ -167,6 +177,20 @@ def audit_p10(data: dict, name: str) -> list[str]:
     summary = cell.get("summary_median_over_transitions") if isinstance(cell, dict) else None
     if not isinstance(summary, dict) or set(cell) != P10_CELL or set(summary) != P10_SUMMARY:
         return [f"{name}: the P-10 cell does not have exactly the expected keys"]
+    switches = data.get("secondary_model_switch_same_version")
+    if (
+        set(data) != P10_TOP
+        or not isinstance(switches, list)
+        or any(not isinstance(r, dict) or set(r) != P10_SWITCH for r in switches)
+        or not isinstance(data["_meta"], dict)
+        or set(data["_meta"]) != P10_META
+        or any(
+            isinstance(v, (dict, list))
+            for d in (data["_meta"], *switches, {k: data[k] for k in P10_TOP if "targets" in k})
+            for v in d.values()
+        )
+    ):
+        return [f"{name}: something other than the expected keys surrounds the P-10 cell"]
     lo_hi = cell[f"{P10_SHARE}_range"]
     singles = [v for v in cell.values() if v is not summary and v is not lo_hi]
     errors = []
