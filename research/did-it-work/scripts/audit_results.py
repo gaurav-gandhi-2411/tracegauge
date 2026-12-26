@@ -12,8 +12,10 @@ looks like. Per file:
   6. a suppressed cell carries no numbers and has no published sibling metric, because the hidden
      cell could be recovered by subtraction.
 
-What it cannot see: a plain integer that describes fewer than 5 developers under an allowed key.
-The scripts themselves have to prevent that.
+Duplicate keys and anything in the folder that is not a .json file fail too.
+
+What it cannot see: what a plain number under an allowed key stands for, such as a count or a rate
+driven by fewer than 5 developers. It does not replace reading the results.
 
 Usage: python scripts/audit_results.py [--results RESULTS_DIR]
 Exit code 0 only if every file passes.
@@ -61,7 +63,7 @@ version:swe versions_entered versions_seen with_other_within_3d
 """.split()  # noqa: SIM905 - a word list is easier to review than 150 quoted strings
 )
 ALLOWED_STRINGS = {
-    "script": r"[a-z0-9_]+\.py",
+    "script": r"(gather|q1|q1_c2|q2|q234_c2|q3|q4|q4_seeds|q5_c2)\.py",
     "attribution": re.escape(ATTRIBUTION),
     "seeds": r"0-29",
     "mode": r"repo|dev|repo_cfg|repo_cfg_shuf",
@@ -80,6 +82,7 @@ LIST_KEYS = {"passing_metrics", "secondary_model_switch_same_version"}
 PAIR_KEY = re.compile(r"(_ci|_range)$")
 DEV_COUNT_KEY = re.compile(r"^(n_developers|known_id_developers|qualifying_devs)$")
 DEV_SHARE_KEY = re.compile(r"^share_dev_")
+SIBLING_KEY = re.compile(r"^(by_metric.*|by_type|q2_q3)$")
 
 
 def number(v: object) -> bool:
@@ -99,7 +102,7 @@ def walk(node: object, where: str, inherited: int | None, errors: list[str], key
             isinstance(x, float) for v in node.values() for x in (v if isinstance(v, list) else [v])
         ):
             errors.append(f"{where}: numbers without a >={MIN_CELL}-developer cell ({n_dev})")
-        if key.startswith("by_metric") and any(
+        if SIBLING_KEY.match(key) and any(
             isinstance(v, dict) and v.get("suppressed") for v in node.values()
         ):
             errors.append(f"{where}: a hidden metric can be recovered from its siblings")
@@ -125,10 +128,21 @@ def walk(node: object, where: str, inherited: int | None, errors: list[str], key
         errors.append(f"{where}: string not in the allowlist: {node[:20]!r}")
 
 
+def no_duplicates(pairs: list[tuple[str, object]]) -> dict:
+    """json.loads keeps only the last of two equal keys, so a duplicate would hide its content."""
+    out = dict(pairs)
+    if len(out) != len(pairs):
+        raise ValueError("duplicate key")
+    return out
+
+
 def audit(path: Path) -> list[str]:
     """Errors found in one results file."""
     errors: list[str] = []
-    data = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=no_duplicates)
+    except ValueError as e:
+        return [f"{path.name}: not readable as plain JSON ({type(e).__name__})"]
     meta = data.get("_meta") if isinstance(data, dict) else None
     if not isinstance(meta, dict) or not {"script", "attribution"} <= set(meta):
         errors.append("missing _meta (script, attribution)")
@@ -145,6 +159,9 @@ def main() -> int:
         print("FAIL: no results/*.json found")
         return 1
     bad = 0
+    for p in sorted(set(Path(args.results).iterdir()) - set(files)):
+        print(f"FAIL {p.name}: not a results JSON file")
+        bad += 1
     for p in files:
         errs = audit(p)
         print(("FAIL " if errs else "ok   ") + p.name)

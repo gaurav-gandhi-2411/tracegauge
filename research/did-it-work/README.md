@@ -7,7 +7,7 @@ Two feasibility studies from December 2026, both negative. This folder has the a
 | 1 ([plan](methods/METHODS_C.md)) | Can one developer compare their own sessions before and after a change? | **No.** The wait is too long, and the test raises false alarms. |
 | 2 ([plan](methods/METHODS_C2.md)) | Can many developers be pooled around the same Claude Code release? | **No.** Too few developers per version. |
 
-The bars were written down in private, timestamped files before any result was computed. Amendments are dated, and no threshold was changed. The code departed from the plan in one place, described under "One departure from the plan". There was no public registration.
+The bars were written down in private, timestamped files before any result was computed. Amendments are dated, and no threshold was changed. The code departed from the plan in at least three places, described under "Departures from the plan". There was no public registration.
 
 A "change" here is a detected difference between two consecutive sessions of a developer: Claude Code version, model, MCP servers *used*, or skills *used*. The last two are usage, not configuration. Nothing here is a causal effect of any version or model.
 
@@ -40,7 +40,9 @@ The claim ids (P-01 and so on) are the study's own fact-sheet ids.
 
 **Why the shuffled figure moves.** Shuffling the order of the same sessions lowers the false-alarm rate, which points to drift over time. How far it falls depends on the shuffle: over 30 seeds the median is 7.5%, with a range of 4.5% to 13.0%. In original order it is 20.1%, with a range of 18.4% to 21.3%. With seed 42 this folder gives 21.8% and 5.4%. The study's own run gave 21.8% and 10.0% with the same seed, because it also loaded the private developer's sessions and so drew different random numbers. Use the ranges, not a single run.
 
-**One departure from the plan.** The plan wants at least 10 sessions on each side of a fake change. The study's code checked that 10 were *available*, but then used only as many as its sample-size formula asked for, sometimes a single session. These scripts keep that behaviour so that the published figures reproduce. Following the plan's rule changes little (medians over 30 seeds):
+**Departures from the plan.** An independent check found three. It did not compare every line of the plans with the code.
+
+*Sessions per side (study 1).* The plan wants at least 10 sessions on each side of a fake change. The study's code checked that 10 were *available*, but then used only as many as its sample-size formula asked for, sometimes a single session. These scripts keep that behaviour so that the published figures reproduce. Following the plan's rule changes little (medians over 30 seeds):
 
 | | As run | At least 10 per side |
 |---|---|---|
@@ -48,6 +50,10 @@ The claim ids (P-01 and so on) are the study's own fact-sheet ids.
 | P-05 coverage | 60.9% | 59.5% |
 | P-04b false alarms, original order | 20.1% | 20.4% |
 | P-04b false alarms, shuffled | 7.5% | 7.7% |
+
+*Fake upgrade dates (study 2, P-11).* The plan says the real upgrade dates are permuted among the fake upgraders. The code draws them with replacement. With permuted dates, detection is 15.4% instead of 15.0%.
+
+*Subagents (study 1).* The plan counts MCP servers used by subagents. The code skips subagent records. In this dataset those records contain no MCP calls, so no number changes.
 
 **Why P-11 is 15.0% here and 15.3% in the study.** The study's script ordered developers by a hash made with a private random salt, and that order decides which random draw each developer gets. The published script uses the order of appearance instead, so that anyone gets the same numbers. The difference is well inside the 95% interval (13.9% to 16.0%).
 
@@ -115,8 +121,10 @@ Three cautions:
 
 - **Per-version effect estimates.** The scripts compute them in memory and never write them. With this few developers and this much overlap they would not mean anything.
 - **Smallest detectable effects for study 2.** The plan's formula overstates power when only about 13 developers per version are treated. The numbers go to `WORK` and are not published.
-- **Any cell with fewer than 5 developers.** The scripts replace it with `"suppressed": true` or `null`, and also hide cells that would let you work it out by subtraction. One exception: the range in P-10 (73–100%) is a share *within* a version. Each version has at least 10 developers, but the share can describe a smaller group of them. No version is named.
-- **Developer, session and repository ids, paths and transcript text.** `audit_results.py` fails on any key or text it does not expect. It cannot tell whether a plain count under an expected key describes fewer than 5 developers.
+- **Any cell computed over fewer than 5 developers.** The scripts replace it with `"suppressed": true` or `null`. The one-developer figure in the bars table (13 of 14) is the labelled exception.
+  - A share or rate *inside* a cell can still be driven by fewer than 5 developers. Examples are the P-10 shares, some per-metric rates in `q4_repo_cfg*.json` and `post_sessions_in_new_repo_share`.
+  - The number of undefined placebo trials is `null` where 1 to 4 developers caused it, but you can work it out from the number of draws. It is a trial count and says nothing else about them.
+- **Developer, session and repository ids, paths and transcript text.** `audit_results.py` fails on any key, text or file it does not expect. It cannot tell what a plain number under an expected key stands for, so it does not replace reading the results.
 
 ## Data and license
 
