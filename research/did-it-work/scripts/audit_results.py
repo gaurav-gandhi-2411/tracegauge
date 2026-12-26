@@ -10,7 +10,10 @@ looks like. Per file:
   5. every developer count is >= 5, and so is the group (and its complement) behind a share of
      developers;
   6. a suppressed cell carries no numbers and has no published sibling metric, because the hidden
-     cell could be recovered by subtraction.
+     cell could be recovered by subtraction;
+  7. the P-10 overlap shares appear only as one median and one range over versions. q5_c2.json
+     must have exactly the expected keys, so a per-version row fails there under any name; in
+     the other files it fails under the P-10 key.
 
 Duplicate keys and anything in the folder that is not a .json file fail too.
 
@@ -83,6 +86,36 @@ PAIR_KEY = re.compile(r"(_ci|_range)$")
 DEV_COUNT_KEY = re.compile(r"^(n_developers|known_id_developers|qualifying_devs)$")
 DEV_SHARE_KEY = re.compile(r"^share_dev_")
 SIBLING_KEY = re.compile(r"^(by_metric.*|by_type|q2_q3)$")
+P10_FILE = "q5_c2.json"
+P10_SHARE = "share_devs_other_change_within_7d"
+# The only place the P-10 shares may appear, key for key. Every value is one plain number over all
+# versions, except the summary (medians, one number each) and the range (a [min, max] pair).
+P10_CELL = {
+    "n_transitions",
+    "n_developer_transitions",
+    "treated_per_transition_min",
+    "treated_per_transition_max",
+    "n_developers",
+    "summary_median_over_transitions",
+    f"{P10_SHARE}_range",
+}
+P10_TOP = {
+    "_meta",
+    "transitions_ge10",
+    "secondary_model_switch_same_version",
+    "secondary_targets_suppressed",
+    "secondary_targets_ge30",
+}
+P10_META = {"script", "seed", "attribution", "min_cell"}
+P10_SWITCH = {"target_model", "qualifying_devs"}
+P10_SUMMARY = {
+    "model_mix_tvd",
+    "repo_mix_tvd",
+    "post_sessions_in_new_repo_share",
+    "persona_tvd",
+    P10_SHARE,
+    "other_transitions_median_t0_within_7d",
+}
 
 
 def number(v: object) -> bool:
@@ -128,6 +161,48 @@ def walk(node: object, where: str, inherited: int | None, errors: list[str], key
         errors.append(f"{where}: string not in the allowlist: {node[:20]!r}")
 
 
+def count_key(node: object, prefix: str) -> int:
+    """How many times a key starting with `prefix` occurs anywhere in a JSON node."""
+    if isinstance(node, dict):
+        return sum(k.startswith(prefix) + count_key(v, prefix) for k, v in node.items())
+    return sum(count_key(v, prefix) for v in node) if isinstance(node, list) else 0
+
+
+def audit_p10(data: dict, name: str) -> list[str]:
+    """Errors if the P-10 shares are anything but one median and one range over versions."""
+    found = count_key(data, P10_SHARE)
+    if name != P10_FILE:
+        return [f"{name}: P-10 shares belong in {P10_FILE} only"] if found else []
+    cell = data.get("transitions_ge10")
+    summary = cell.get("summary_median_over_transitions") if isinstance(cell, dict) else None
+    if not isinstance(summary, dict) or set(cell) != P10_CELL or set(summary) != P10_SUMMARY:
+        return [f"{name}: the P-10 cell does not have exactly the expected keys"]
+    switches = data.get("secondary_model_switch_same_version")
+    if (
+        set(data) != P10_TOP
+        or not isinstance(switches, list)
+        or any(not isinstance(r, dict) or set(r) != P10_SWITCH for r in switches)
+        or not isinstance(data["_meta"], dict)
+        or set(data["_meta"]) != P10_META
+        or any(
+            isinstance(v, (dict, list))
+            for d in (data["_meta"], *switches, {k: data[k] for k in P10_TOP if "targets" in k})
+            for v in d.values()
+        )
+    ):
+        return [f"{name}: something other than the expected keys surrounds the P-10 cell"]
+    lo_hi = cell[f"{P10_SHARE}_range"]
+    singles = [v for v in cell.values() if v is not summary and v is not lo_hi]
+    errors = []
+    if not isinstance(lo_hi, list) or len(lo_hi) != 2:
+        errors.append(f"{name}: the P-10 range is not a [min, max] pair")
+    elif not all(map(number, [*singles, *summary.values(), *lo_hi])):
+        errors.append(f"{name}: a P-10 value is not one plain number over all versions")
+    if found != 2:
+        errors.append(f"{name}: P-10 shares outside their one median and one range")
+    return errors
+
+
 def no_duplicates(pairs: list[tuple[str, object]]) -> dict:
     """json.loads keeps only the last of two equal keys, so a duplicate would hide its content."""
     out = dict(pairs)
@@ -147,6 +222,8 @@ def audit(path: Path) -> list[str]:
     if not isinstance(meta, dict) or not {"script", "attribution"} <= set(meta):
         errors.append("missing _meta (script, attribution)")
     walk(data, path.name, None, errors)
+    if isinstance(data, dict):
+        errors += audit_p10(data, path.name)
     return errors
 
 

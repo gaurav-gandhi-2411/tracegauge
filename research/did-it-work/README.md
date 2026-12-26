@@ -7,7 +7,7 @@ Two feasibility studies from December 2026, both negative. This folder has the a
 | 1 ([plan](methods/METHODS_C.md)) | Can one developer compare their own sessions before and after a change? | **No.** The wait is too long, and the test raises false alarms. |
 | 2 ([plan](methods/METHODS_C2.md)) | Can many developers be pooled around the same Claude Code release? | **No.** Too few developers per version. |
 
-The bars were written down in private, timestamped files before any result was computed. Amendments are dated, and no threshold was changed. The code departed from the plan in at least three places, described under "Departures from the plan". There was no public registration.
+The bars were written down in private, timestamped files before any result was computed. Amendments are dated, and no threshold was changed. The code departed from the plan in at least three places, described under "Departures from the plan". There was no public registration. [METHODS_C.md](methods/METHODS_C.md) and [METHODS_C2.md](methods/METHODS_C2.md) are redacted copies of those files: private paths, names and one description of private data were removed and a "published copy" note was added, but no bar, threshold or date was changed.
 
 A "change" here is a detected difference between two consecutive sessions of a developer: Claude Code version, model, MCP servers *used*, or skills *used*. The last two are usage, not configuration. Nothing here is a causal effect of any version or model.
 
@@ -16,7 +16,7 @@ A "change" here is a detected difference between two consecutive sessions of a d
 | Study | Bar | Outcome |
 |---|---|---|
 | 1 | Change detectors reach precision ≥ 0.95 | Version passes; model and MCP fail |
-| 1 | Edits to the project instructions file are found with recall ≥ 0.80 | Passes (13 of 14), on one developer's private data |
+| 1 | Edits to the project `CLAUDE.md` are found with recall ≥ 0.80 | Passes (13 of 14), on one developer's private data |
 | 1 | For at least one metric, the median developer needs ≤ 14 days | Fails (best metric: about 77 days) |
 | 1 | Placebo false-positive rate ≤ 5% (pass if ≤ 7.5%) on ≥ 500 trials, and interval coverage of 90–98% | Fails |
 | 1 | A planted 20% change is detected in ≥ 80% of trials that reach the planned sample size | Not reported here: fewer than 5 developers reached that size |
@@ -34,7 +34,7 @@ The claim ids (P-01 and so on) are the study's own fact-sheet ids.
 | P-04 placebo false alarms (36.1%), P-05 interval coverage (61.3%) | **Yes.** All 5 developers with valid trials are in SWE-chat |
 | P-11 pooled detection (exploratory) | **Yes, within random noise:** 15.0% here, 15.3% in the study's own run (see below) |
 | P-04b the shuffled-order follow-up (exploratory) | **In direction, not to the digit.** The shuffled figure depends on the random draw (see below) |
-| P-01 "about 6 times a week" and P-06 detecting edits to the project instructions file | **No.** They come only from one developer's private transcripts, which are not published |
+| P-01 "about 6 times a week" and P-06 detecting edits to the project `CLAUDE.md` | **No.** They come only from one developer's private transcripts, which are not published |
 
 **Why 77.7 here and 77 in the post.** The study pooled 152 SWE-chat developers with one private developer. The median over all 153 is 77.3 days (95% interval 55–107). Without the private developer it is 77.7 days (55–107). The conclusion is the same.
 
@@ -51,7 +51,7 @@ The claim ids (P-01 and so on) are the study's own fact-sheet ids.
 | P-04b false alarms, original order | 20.1% | 20.4% |
 | P-04b false alarms, shuffled | 7.5% | 7.7% |
 
-*Fake upgrade dates (study 2, P-11).* The plan says the real upgrade dates are permuted among the fake upgraders. The code draws them with replacement. With permuted dates, detection is 15.4% instead of 15.0%.
+*Fake upgrade dates (study 2, P-11).* The plan says the real upgrade dates are permuted among the fake upgraders. The code draws them with replacement. With permuted dates, detection is 15.4% instead of 15.0%, and the placebo false-positive rate is 14.0% instead of 12.9%.
 
 *Subagents (study 1).* The plan counts MCP servers used by subagents. The code skips subagent records. In this dataset those records contain no MCP calls, so no number changes.
 
@@ -121,7 +121,7 @@ Three cautions:
 
 - **Per-version effect estimates.** The scripts compute them in memory and never write them. With this few developers and this much overlap they would not mean anything.
 - **Smallest detectable effects for study 2.** The plan's formula overstates power when only about 13 developers per version are treated. The numbers go to `WORK` and are not published.
-- **Any cell computed over fewer than 5 developers.** The scripts replace it with `"suppressed": true` or `null`. The one-developer figure in the bars table (13 of 14) is the labelled exception.
+- **Any cell computed over fewer than 5 developers.** The scripts replace it with `"suppressed": true` or `null`. The labelled exceptions are two one-developer figures: 13 of 14 in the bars table, and "about 6 times a week" (P-01).
   - A share or rate *inside* a cell can still be driven by fewer than 5 developers. Examples are the P-10 shares, some per-metric rates in `q4_repo_cfg*.json` and `post_sessions_in_new_repo_share`.
   - The number of undefined placebo trials is `null` where 1 to 4 developers caused it, but you can work it out from the number of draws. It is a trial count and says nothing else about them.
 - **Developer, session and repository ids, paths and transcript text.** `audit_results.py` fails on any key, text or file it does not expect. It cannot tell what a plain number under an expected key stands for, so it does not replace reading the results.

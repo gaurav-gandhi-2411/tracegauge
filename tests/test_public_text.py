@@ -113,6 +113,11 @@ PRIVATE_REFERENCE_FILES = (
     ".pre-commit-config.yaml",
 )
 PRIVATE_REFERENCE_DIRS = ("docs", "research")
+# The name CLAUDE.md is a marker because our working notes used to cite the maintainer's own private
+# rule file by it. It is also the public name of a file Claude Code loads, and edits to that file are
+# what these studies measure. Only the bare name is allowed, only under these folders: the
+# other markers (a two- or three-digit rule number, initials, a private path) still fail there.
+CLAUDE_MD_SUBJECT_DIRS = ("research/did-it-work/",)
 
 
 def _private_reference_files() -> list[Path]:
@@ -124,6 +129,13 @@ def _private_reference_files() -> list[Path]:
     return _tracked_only(files)
 
 
+def _private_reference_hits(rel: str, line: str) -> list[str]:
+    """Names of the private-reference markers that fire on one line of the file `rel`."""
+    if rel.startswith(CLAUDE_MD_SUBJECT_DIRS):
+        line = line.replace("CLAUDE" + ".md", "")
+    return [name for name, rx in PRIVATE_REFERENCE_MARKERS.items() if rx.search(line)]
+
+
 def test_audit_design_research_and_config_notes_name_no_private_reference() -> None:
     hits: list[str] = []
     for path in _private_reference_files():
@@ -131,9 +143,8 @@ def test_audit_design_research_and_config_notes_name_no_private_reference() -> N
         for n, line in enumerate(
             path.read_text(encoding="utf-8", errors="replace").splitlines(), 1
         ):
-            for name, rx in PRIVATE_REFERENCE_MARKERS.items():
-                if rx.search(line):
-                    hits.append(f"{rel}:{n}: {name}: {line.strip()[:100]}")
+            for name in _private_reference_hits(rel, line):
+                hits.append(f"{rel}:{n}: {name}: {line.strip()[:100]}")
     assert not hits, "private reference in prose or config notes:\n" + "\n".join(hits)
 
 
@@ -158,6 +169,20 @@ def test_private_reference_markers_fire_on_what_they_exist_for() -> None:
     for name, text in samples.items():
         assert PRIVATE_REFERENCE_MARKERS[name].search(text), (name, text)
     assert PRIVATE_REFERENCE_MARKERS["internal rule file"].search("route to G" + "G")
+
+
+def test_claude_md_name_is_allowed_only_in_the_study_folder_and_only_as_a_bare_name() -> None:
+    name = "CLAUDE" + ".md"
+    study = "research/did-it-work/README.md"
+    assert _private_reference_hits(study, f"edits to the project `{name}` are found") == []
+    for rel in ("README.md", "docs/x.md", "research/07-ingestion.md", "research/did-it-work.md"):
+        assert _private_reference_hits(rel, f"see {name}") == ["internal rule file"], rel
+    for text in (f"per {name} rule 39c", f"{name}: route to G" + "G"):
+        assert _private_reference_hits(study, text) == ["internal rule file"], text
+    assert _private_reference_hits(study, "C:" + f"\\Users\\x\\{name}") == ["private path"]
+    for folder in CLAUDE_MD_SUBJECT_DIRS:  # a folder that no longer needs the exception fails
+        files = [p for p in _private_reference_files() if folder in p.as_posix()]
+        assert any(name in p.read_text(encoding="utf-8") for p in files), folder
 
 
 def test_other_project_names_are_caught_and_the_sibling_product_is_not() -> None:
