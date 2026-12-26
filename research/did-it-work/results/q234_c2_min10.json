@@ -1,0 +1,204 @@
+{
+ "_meta": {
+  "script": "q234_c2.py",
+  "seed": 42,
+  "attribution": "Contains information from SALT-NLP/SWE-chat, which is made available under the ODC Attribution License 1.0 (https://opendatacommons.org/licenses/by/1-0/). Baumann et al., 2026, arXiv:2604.20779.",
+  "min_devs": 10,
+  "draws": 60,
+  "bootstrap": 1999,
+  "exploratory": true
+ },
+ "n_developers": 98,
+ "transitions": 15,
+ "treated_per_transition": {
+  "min": 10,
+  "median": 13.0,
+  "max": 20
+ },
+ "q2_q3": {
+  "all": {
+   "trials": 9000,
+   "placebo_estimable": 9000,
+   "fpr": 0.07777777777777778,
+   "fpr_ci": [
+    0.0724230163539899,
+    0.08349281860293964
+   ],
+   "inject_estimable": 9000,
+   "detection": 0.18333333333333332,
+   "detection_ci": [
+    0.17547489450993914,
+    0.19146198170775797
+   ],
+   "coverage": 0.9107777777777778,
+   "coverage_ci": [
+    0.9047117897388038,
+    0.9164932518833623
+   ],
+   "coverage_truth_post_mean": 0.9193333333333333,
+   "n_developers": 164
+  },
+  "P-label": {
+   "trials": 4500,
+   "placebo_estimable": 4500,
+   "fpr": 0.12866666666666668,
+   "fpr_ci": [
+    0.1191995462002091,
+    0.13876722938204786
+   ],
+   "inject_estimable": 4500,
+   "detection": 0.14955555555555555,
+   "detection_ci": [
+    0.13943465568635935,
+    0.160274264177925
+   ],
+   "coverage": 0.854,
+   "coverage_ci": [
+    0.8433811924469532,
+    0.8640149335240012
+   ],
+   "coverage_truth_post_mean": 0.8671111111111112,
+   "n_developers": 121
+  },
+  "P-date": {
+   "trials": 4500,
+   "placebo_estimable": 4500,
+   "fpr": 0.02688888888888889,
+   "fpr_ci": [
+    0.02255106053820474,
+    0.03203377801034406
+   ],
+   "inject_estimable": 4500,
+   "detection": 0.21711111111111112,
+   "detection_ci": [
+    0.20530939167381973,
+    0.22939539906000017
+   ],
+   "coverage": 0.9675555555555555,
+   "coverage_ci": [
+    0.9619669633982222,
+    0.9723465639356684
+   ],
+   "coverage_truth_post_mean": 0.9715555555555555,
+   "n_developers": 98
+  },
+  "by_metric_P-label": {
+   "log_tpt": {
+    "trials": 900,
+    "placebo_estimable": 900,
+    "fpr": 0.09888888888888889,
+    "fpr_ci": [
+     0.08105815528337783,
+     0.12012918470251426
+    ],
+    "inject_estimable": 900,
+    "detection": 0.2777777777777778,
+    "detection_ci": [
+     0.24950676334184338,
+     0.30793774634563154
+    ],
+    "coverage": 0.9022222222222223,
+    "coverage_ci": [
+     0.8810741280177923,
+     0.9199513094478784
+    ],
+    "coverage_truth_post_mean": 0.9022222222222223,
+    "n_developers": 121
+   },
+   "log_usd": {
+    "trials": 900,
+    "placebo_estimable": 900,
+    "fpr": 0.1322222222222222,
+    "fpr_ci": [
+     0.1116470604681094,
+     0.15592360306466146
+    ],
+    "inject_estimable": 900,
+    "detection": 0.05333333333333334,
+    "detection_ci": [
+     0.0404605065664106,
+     0.07000295790541383
+    ],
+    "coverage": 0.8633333333333333,
+    "coverage_ci": [
+     0.8393424050286368,
+     0.8842358216323418
+    ],
+    "coverage_truth_post_mean": 0.8633333333333333,
+    "n_developers": 121
+   },
+   "churn": {
+    "trials": 900,
+    "placebo_estimable": 900,
+    "fpr": 0.17444444444444446,
+    "fpr_ci": [
+     0.15104921376762911,
+     0.20060699292452155
+    ],
+    "inject_estimable": 900,
+    "detection": 0.3466666666666667,
+    "detection_ci": [
+     0.31628553894767913,
+     0.3783511727366786
+    ],
+    "coverage": 0.8133333333333334,
+    "coverage_ci": [
+     0.7865646359810943,
+     0.8374386053595664
+    ],
+    "coverage_truth_post_mean": 0.8322222222222222,
+    "n_developers": 121
+   },
+   "retries": {
+    "trials": 900,
+    "placebo_estimable": 900,
+    "fpr": 0.11222222222222222,
+    "fpr_ci": [
+     0.09322689557772772,
+     0.1345137738269159
+    ],
+    "inject_estimable": 900,
+    "detection": 0.03111111111111111,
+    "detection_ci": [
+     0.02161115542883787,
+     0.04459676001173404
+    ],
+    "coverage": 0.8588888888888889,
+    "coverage_ci": [
+     0.8346162689691357,
+     0.8801108478855927
+    ],
+    "coverage_truth_post_mean": 0.8788888888888889,
+    "n_developers": 121
+   },
+   "turns": {
+    "trials": 900,
+    "placebo_estimable": 900,
+    "fpr": 0.12555555555555556,
+    "fpr_ci": [
+     0.10548684977753678,
+     0.14880714904585834
+    ],
+    "inject_estimable": 900,
+    "detection": 0.03888888888888889,
+    "detection_ci": [
+     0.02809342216287233,
+     0.053603935438637965
+    ],
+    "coverage": 0.8322222222222222,
+    "coverage_ci": [
+     0.8064086942033636,
+     0.8552117638138615
+    ],
+    "coverage_truth_post_mean": 0.8588888888888889,
+    "n_developers": 121
+   }
+  }
+ },
+ "bars_if_evaluable": {
+  "q2_trials_ge_500": true,
+  "q2_fpr_le_7.5pct": false,
+  "q3_detection_ge_0.80": false,
+  "q3_coverage_0.90_0.98": false
+ }
+}

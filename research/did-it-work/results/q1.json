@@ -1,0 +1,103 @@
+{
+ "_meta": {
+  "script": "q1.py",
+  "seed": 42,
+  "attribution": "Contains information from SALT-NLP/SWE-chat, which is made available under the ODC Attribution License 1.0 (https://opendatacommons.org/licenses/by/1-0/). Baumann et al., 2026, arXiv:2604.20779."
+ },
+ "swe": {
+  "sessions": 18850,
+  "developer_streams": 4136,
+  "model": {
+   "boundaries": 14714,
+   "detector_events": 1438,
+   "truth_events": 1472,
+   "tp": 1325,
+   "precision": 0.9214186369958275,
+   "precision_ci": [
+    0.9063613431294588,
+    0.9342303824964454
+   ],
+   "recall": 0.9001358695652174,
+   "recall_ci": [
+    0.8837626188601979,
+    0.9144260977604456
+   ],
+   "n_developers": 1375
+  },
+  "version": {
+   "boundaries": 14714,
+   "detector_events": 2978,
+   "truth_events": 2981,
+   "tp": 2899,
+   "precision": 0.9734721289456011,
+   "precision_ci": [
+    0.9670620854677536,
+    0.9786622392111263
+   ],
+   "recall": 0.9724924521972492,
+   "recall_ci": [
+    0.9659853871042802,
+    0.9777833318734432
+   ],
+   "n_developers": 1375
+  },
+  "mcp": {
+   "boundaries": 1641,
+   "detector_events": 384,
+   "truth_events": 304,
+   "tp": 107,
+   "precision": 0.2786458333333333,
+   "precision_ci": [
+    0.23616527633514509,
+    0.32551128993408723
+   ],
+   "recall": 0.3519736842105263,
+   "recall_ci": [
+    0.30043870221215424,
+    0.4072030159402273
+   ],
+   "n_developers": 209
+  },
+  "mcp_first_use_exploratory": {
+   "boundaries": 1641,
+   "detector_events": 80,
+   "truth_events": 304,
+   "tp": 26,
+   "precision": 0.325,
+   "precision_ci": [
+    0.23244161780248174,
+    0.4335947277763468
+   ],
+   "recall": 0.08552631578947369,
+   "recall_ci": [
+    0.05903251562535767,
+    0.12236429520131051
+   ],
+   "n_developers": 209
+  },
+  "skills_changes": 4348,
+  "skills_sessions_with_skill": 3907,
+  "model_vs_parquet": {
+   "boundaries": 5043,
+   "detector_events": 544,
+   "truth_events": 644,
+   "tp": 413,
+   "precision": 0.7591911764705882,
+   "precision_ci": [
+    0.7215235606938265,
+    0.7932239003250056
+   ],
+   "recall": 0.6413043478260869,
+   "recall_ci": [
+    0.603524448116206,
+    0.6774084830893404
+   ],
+   "n_developers": 630
+  }
+ },
+ "bars": {
+  "model:swe": "FAIL",
+  "version:swe": "PASS",
+  "mcp:swe": "FAIL"
+ }
+}

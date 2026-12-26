@@ -1,0 +1,74 @@
+{
+ "_meta": {
+  "script": "q3.py",
+  "seed": 42,
+  "attribution": "Contains information from SALT-NLP/SWE-chat, which is made available under the ODC Attribution License 1.0 (https://opendatacommons.org/licenses/by/1-0/). Baumann et al., 2026, arXiv:2604.20779.",
+  "min_sessions": 20,
+  "scope": "SWE-chat developers only"
+ },
+ "qualifying": {
+  "n_developers": 152,
+  "solo_developers": 5
+ },
+ "summary": {
+  "log_tok_per_turn": {
+   "median_days": 110.5282292046235,
+   "median_days_ci": [
+    79.83250041081394,
+    149.0627250205082
+   ],
+   "share_dev_le_14d": 0.11842105263157894,
+   "median_n_req": 126.0,
+   "pass": false,
+   "n_developers": 152
+  },
+  "retries": {
+   "median_days": 1227.9085285299145,
+   "median_days_ci": [
+    872.5738681810769,
+    1567.9834552851053
+   ],
+   "share_dev_le_14d": 0.0,
+   "median_n_req": 1382.0,
+   "pass": false,
+   "n_developers": 152
+  },
+  "cache_churn_share": {
+   "median_days": 77.6907431508123,
+   "median_days_ci": [
+    55.39790226939971,
+    107.39713678170465
+   ],
+   "share_dev_le_14d": 0.125,
+   "median_n_req": 99.0,
+   "pass": false,
+   "n_developers": 152
+  },
+  "turns": {
+   "median_days": 463.38299127329765,
+   "median_days_ci": [
+    342.902590218128,
+    579.5553779939671
+   ],
+   "share_dev_le_14d": null,
+   "median_n_req": 586.5,
+   "pass": false,
+   "n_developers": 152
+  },
+  "log_usd": {
+   "median_days": 486.9764104505615,
+   "median_days_ci": [
+    355.5130589766644,
+    663.8319836878941
+   ],
+   "share_dev_le_14d": 0.0,
+   "median_n_req": 612.5,
+   "pass": false,
+   "n_developers": 152
+  }
+ },
+ "bar": {
+  "pass_any_metric": false,
+  "passing_metrics": []
+ }
+}

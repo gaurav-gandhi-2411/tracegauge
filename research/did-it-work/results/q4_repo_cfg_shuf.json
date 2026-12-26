@@ -1,0 +1,162 @@
+{
+ "_meta": {
+  "script": "q4.py",
+  "seed": 42,
+  "attribution": "Contains information from SALT-NLP/SWE-chat, which is made available under the ODC Attribution License 1.0 (https://opendatacommons.org/licenses/by/1-0/). Baumann et al., 2026, arXiv:2604.20779.",
+  "draws_per_dev_metric": 10,
+  "bootstrap": 2000,
+  "mode": "repo_cfg_shuf",
+  "exploratory": true,
+  "scope": "SWE-chat developers only",
+  "min_cell": 5
+ },
+ "mode": "repo_cfg_shuf",
+ "dev_metric_without_valid_cut": {
+  "log_tok_per_turn": 135,
+  "retries": 135,
+  "cache_churn_share": 135,
+  "turns": 135,
+  "log_usd": 135
+ },
+ "overall": {
+  "placebo_defined": 838,
+  "placebo_undefined": null,
+  "fpr": 0.05369928400954654,
+  "fpr_ci": [
+   0.04037263539307194,
+   0.07109901748323065
+  ],
+  "inject_defined": 838,
+  "detection_all": 0.1801909307875895,
+  "coverage_all": 0.9391408114558473,
+  "coverage_ci": [
+   0.9208635083949017,
+   0.9534103732669181
+  ],
+  "median_n_used": 11.0,
+  "meets_n": {
+   "suppressed": true,
+   "reason": "fewer than 5 developers"
+  },
+  "n_developers": 17
+ },
+ "by_metric": {
+  "log_tok_per_turn": {
+   "placebo_defined": 170,
+   "placebo_undefined": 0,
+   "fpr": 0.01764705882352941,
+   "fpr_ci": [
+    0.006019442216459923,
+    0.050592248370053355
+   ],
+   "inject_defined": 170,
+   "detection_all": 0.25882352941176473,
+   "coverage_all": 0.9823529411764705,
+   "coverage_ci": [
+    0.9494077516299465,
+    0.99398055778354
+   ],
+   "median_n_used": 11.0,
+   "meets_n": {
+    "suppressed": true,
+    "reason": "fewer than 5 developers"
+   },
+   "n_developers": 17
+  },
+  "retries": {
+   "placebo_defined": 158,
+   "placebo_undefined": null,
+   "fpr": 0.06329113924050633,
+   "fpr_ci": [
+    0.034738438031121276,
+    0.11257522959209708
+   ],
+   "inject_defined": 158,
+   "detection_all": 0.006329113924050633,
+   "coverage_all": 0.9367088607594937,
+   "coverage_ci": [
+    0.8874247704079029,
+    0.9652615619688787
+   ],
+   "median_n_used": 11.0,
+   "meets_n": {
+    "suppressed": true,
+    "reason": "fewer than 5 developers"
+   },
+   "n_developers": 16
+  },
+  "cache_churn_share": {
+   "placebo_defined": 170,
+   "placebo_undefined": 0,
+   "fpr": 0.023529411764705882,
+   "fpr_ci": [
+    0.009187295111151163,
+    0.058929130956014396
+   ],
+   "inject_defined": 170,
+   "detection_all": 0.21176470588235294,
+   "coverage_all": 0.9764705882352941,
+   "coverage_ci": [
+    0.9410708690439856,
+    0.9908127048888488
+   ],
+   "median_n_used": 11.0,
+   "meets_n": {
+    "suppressed": true,
+    "reason": "fewer than 5 developers"
+   },
+   "n_developers": 17
+  },
+  "turns": {
+   "placebo_defined": 170,
+   "placebo_undefined": 0,
+   "fpr": 0.058823529411764705,
+   "fpr_ci": [
+    0.032262214530844616,
+    0.1048826244202346
+   ],
+   "inject_defined": 170,
+   "detection_all": 0.27058823529411763,
+   "coverage_all": 0.9058823529411765,
+   "coverage_ci": [
+    0.8525911068202278,
+    0.9412356413447793
+   ],
+   "median_n_used": 11.0,
+   "meets_n": {
+    "suppressed": true,
+    "reason": "fewer than 5 developers"
+   },
+   "n_developers": 17
+  },
+  "log_usd": {
+   "placebo_defined": 170,
+   "placebo_undefined": 0,
+   "fpr": 0.10588235294117647,
+   "fpr_ci": [
+    0.06803125032476931,
+    0.1611514724715281
+   ],
+   "inject_defined": 170,
+   "detection_all": 0.1411764705882353,
+   "coverage_all": 0.8941176470588236,
+   "coverage_ci": [
+    0.8388485275284719,
+    0.9319687496752307
+   ],
+   "median_n_used": 11.0,
+   "meets_n": {
+    "suppressed": true,
+    "reason": "fewer than 5 developers"
+   },
+   "n_developers": 17
+  }
+ },
+ "bars": {
+  "placebo_trials_ge_500": true,
+  "fpr_le_7.5pct": true,
+  "detection_ge_0.80": null,
+  "coverage_0.90_0.98": true
+ },
+ "pass": false
+}

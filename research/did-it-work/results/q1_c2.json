@@ -1,0 +1,25 @@
+{
+ "_meta": {
+  "script": "q1_c2.py",
+  "seed": null,
+  "attribution": "Contains information from SALT-NLP/SWE-chat, which is made available under the ODC Attribution License 1.0 (https://opendatacommons.org/licenses/by/1-0/). Baumann et al., 2026, arXiv:2604.20779."
+ },
+ "known_id_developers": 496,
+ "sessions": 13012,
+ "transitions_observed": 198,
+ "qualifying_histogram_bins_of_10": {
+  "0": 183,
+  "10": 14,
+  "20": 1
+ },
+ "n_q1_transitions": 0,
+ "bar_pass": false,
+ "best_qualifying_developers": 20,
+ "n_ge30_no_model_restriction": 0,
+ "n_ge10": 15,
+ "minor_series_sensitivity": {
+  "series": 1,
+  "series_with_ge30_qualifying": 0,
+  "best_qualifying_developers": 0
+ }
+}

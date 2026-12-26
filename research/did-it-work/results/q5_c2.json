@@ -1,0 +1,43 @@
+{
+ "_meta": {
+  "script": "q5_c2.py",
+  "seed": null,
+  "attribution": "Contains information from SALT-NLP/SWE-chat, which is made available under the ODC Attribution License 1.0 (https://opendatacommons.org/licenses/by/1-0/). Baumann et al., 2026, arXiv:2604.20779.",
+  "min_cell": 5
+ },
+ "transitions_ge10": {
+  "n_transitions": 15,
+  "n_developer_transitions": 201,
+  "treated_per_transition_min": 10,
+  "treated_per_transition_max": 20,
+  "n_developers": 98,
+  "summary_median_over_transitions": {
+   "model_mix_tvd": 0.06333333333333335,
+   "repo_mix_tvd": 0.3925339366515837,
+   "post_sessions_in_new_repo_share": 0.014925373134328358,
+   "persona_tvd": 0.11159245448563283,
+   "share_devs_other_change_within_7d": 0.9230769230769231,
+   "other_transitions_median_t0_within_7d": 3.0
+  },
+  "share_devs_other_change_within_7d_range": [
+   0.7333333333333333,
+   1.0
+  ]
+ },
+ "secondary_model_switch_same_version": [
+  {
+   "target_model": "claude-sonnet-4-6",
+   "qualifying_devs": 10
+  },
+  {
+   "target_model": "claude-opus-4-6",
+   "qualifying_devs": 9
+  },
+  {
+   "target_model": "claude-opus-4-8",
+   "qualifying_devs": 5
+  }
+ ],
+ "secondary_targets_suppressed": 11,
+ "secondary_targets_ge30": 0
+}

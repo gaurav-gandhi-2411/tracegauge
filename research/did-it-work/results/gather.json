@@ -1,0 +1,38 @@
+{
+ "_meta": {
+  "script": "gather.py",
+  "seed": 42,
+  "attribution": "Contains information from SALT-NLP/SWE-chat, which is made available under the ODC Attribution License 1.0 (https://opendatacommons.org/licenses/by/1-0/). Baumann et al., 2026, arXiv:2604.20779."
+ },
+ "swe_all": {
+  "sessions": 18850,
+  "developer_streams_incl_solo": 4136,
+  "first": "2026-01-15",
+  "last": "2026-09-04",
+  "versions_seen": 210
+ },
+ "swe_known": {
+  "sessions": 13012,
+  "n_developers": 496,
+  "first": "2026-01-15",
+  "last": "2026-09-04",
+  "versions_seen": 209,
+  "share_sessions_on_2_1_x": 0.9965416538579772
+ },
+ "confound_swe": {
+  "n_developers": 890,
+  "events": 10915,
+  "confounded": 10396,
+  "share": 0.9524507558405864,
+  "cluster_ci": [
+   0.9401184268689584,
+   0.9618519273391698
+  ]
+ },
+ "c2_entries": {
+  "n_developers": 496,
+  "versions_entered": 198,
+  "entered_by_ge30_developers": 6,
+  "max_developers_entering_one_version": 39
+ }
+}

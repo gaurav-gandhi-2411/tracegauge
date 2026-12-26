@@ -1,0 +1,54 @@
+{
+ "_meta": {
+  "script": "q4.py",
+  "seed": 42,
+  "attribution": "Contains information from SALT-NLP/SWE-chat, which is made available under the ODC Attribution License 1.0 (https://opendatacommons.org/licenses/by/1-0/). Baumann et al., 2026, arXiv:2604.20779.",
+  "draws_per_dev_metric": 10,
+  "bootstrap": 2000,
+  "mode": "repo",
+  "exploratory": false,
+  "scope": "SWE-chat developers only",
+  "min_cell": 5
+ },
+ "mode": "repo",
+ "dev_metric_without_valid_cut": {
+  "log_tok_per_turn": 147,
+  "retries": 147,
+  "cache_churn_share": 147,
+  "turns": 147,
+  "log_usd": 147
+ },
+ "overall": {
+  "placebo_defined": 230,
+  "placebo_undefined": null,
+  "fpr": 0.36086956521739133,
+  "fpr_ci": [
+   0.3015585959892441,
+   0.42475169857452666
+  ],
+  "inject_defined": 230,
+  "detection_all": 0.39565217391304347,
+  "coverage_all": 0.6130434782608696,
+  "coverage_ci": [
+   0.5487330353303594,
+   0.6736398503365768
+  ],
+  "median_n_used": 11.0,
+  "meets_n": {
+   "suppressed": true,
+   "reason": "fewer than 5 developers"
+  },
+  "n_developers": 5
+ },
+ "by_metric": {
+  "suppressed": true,
+  "reason": "fewer than 5 developers"
+ },
+ "bars": {
+  "placebo_trials_ge_500": false,
+  "fpr_le_7.5pct": false,
+  "detection_ge_0.80": null,
+  "coverage_0.90_0.98": false
+ },
+ "pass": false
+}
