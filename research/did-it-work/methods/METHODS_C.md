@@ -1,6 +1,6 @@
 # Phase C feasibility: pre-registered operational definitions (written 2026-12-20, before any bar measurement)
 
-*Published copy. Edits to the private original: `[private]` replaces private paths, file names and one description of private data; "G1" replaces the initials of the one developer; and "instructions file" replaces the file name of the Markdown instructions file that Claude Code loads from a repository. No definition, bar, threshold or date was changed.*
+*Published copy. Edits to the private original: `[private]` replaces private paths, file names and one description of private data, and "G1" replaces the initials of the one developer. No definition, bar, threshold or date was changed.*
 
 The spec ([private]) fixes the questions, bars and decision rule. This file fixes the operational choices the spec leaves open. It was written after a field inventory (record types and counts only) and before computing any Q1–Q4 number. Any later change is listed in the [private] feasibility report, with its reason and both results.
 
@@ -17,7 +17,7 @@ The spec ([private]) fixes the questions, bars and decision rule. This file fixe
 - **MCP set (used):** the set of `<server>` in `mcp__<server>__*` tool_use names over all records, subagents included.
 - **MCP set (configured, G1 only):** the union of `mcp__<server>__` names in `attachment` records of types `deferred_tools_record` / `mcp_instructions_delta`. Where none is present, it is unknown.
   - *Amendment A1 (2026-12-20, after a keys-only shape probe, before any measurement):* `mcp_instructions_delta` carries `addedNames`/`removedNames` and exists in **both** datasets. Configured set per session = names added minus names removed in that session's delta records, union the `mcp__<server>__` prefixes in `deferred_tools_record` entries (G1). A session with no such record has configured set **unknown** and is skipped as a ground-truth point (both neighbours must be known). MCP ground truth is therefore evaluable on SWE-chat too, where records exist.
-- **Loaded instructions (G1, secondary truth):** `attachment.type == "instructions"` lists `files[{path, content}]`. Per session, the sha256 of each instructions file's content. A content-hash change between consecutive sessions in the same repo is a **secondary** instructions file ground truth (reported; the bar stays on git per the spec).
+- **Loaded instructions (G1, secondary truth):** `attachment.type == "instructions"` lists `files[{path, content}]`. Per session, the sha256 of each CLAUDE.md-named file's content. A content-hash change between consecutive sessions in the same repo is a **secondary** CLAUDE.md ground truth (reported; the bar stays on git per the spec).
 - **Skills:** the set of `input.skill` of `Skill` tool_use calls.
 - **First-turn cache write:** `usage.cache_creation_input_tokens` of the first main-chain assistant record of the session.
 - **Hooks marker set:** the set of `(hookEvent, command)` (or `hookName` where command is absent) from `hook_success`, `async_hook_response`, `progress` `hook_progress` (`data`), and `stop_hook_summary.hookInfos[].command`.
@@ -30,22 +30,22 @@ A **change event** is a state difference between consecutive sessions of the sam
 | Model | per-session state from the **first** main-chain assistant record only | per-session mode over all records (above); for SWE-chat also `sessions.parquet.model` | precision, recall |
 | Version | `version` of the **first** record of the session | session mode; SWE-chat also `parquet.cli_version` | precision, recall |
 | MCP | change in the **used** set | change in the **configured** set (A1; both datasets, where both neighbours are known) | precision, recall |
-| Instructions file | (a) git commits touching the instructions file / `.claude/` in the session's repo between the two sessions; (b) proxy: first-turn cache-write jump ≥ 5% **and** ≥ 1,000 tokens | git log of the session's repo (`git log --format=%ct -- <instructions file> .claude`) | recall of (a) and of (b) vs git; precision of (b) |
+| CLAUDE.md | (a) git commits touching `CLAUDE.md` / `.claude/` in the session's repo between the two sessions; (b) proxy: first-turn cache-write jump ≥ 5% **and** ≥ 1,000 tokens | git log of the session's repo (`git log --format=%ct -- CLAUDE.md .claude`) | recall of (a) and of (b) vs git; precision of (b) |
 | Skills | change in the Skill-call set | none independent | evaluable: no (reported) |
 | Settings/hooks | change in the hook-marker set | git history of `.claude/settings*.json` where tracked | recall/precision where git exists; else not evaluable |
 
 - An event matches ground truth if the same developer has a ground-truth event at the same session boundary.
-- For the instructions file, a match means a git commit falls between the previous session's end and this session's start.
-- A repo "with git history" is one where the session cwd resolves to a local checkout that still exists, with at least 1 commit to the instructions file or `.claude/`. G1 only; SWE-chat has no repos.
-- **Bars (spec):** precision ≥ 0.95 for model, version and MCP; recall ≥ 0.80 for the instructions file in repos with git history.
-- **Pre-registered for the instructions file:** the bar is judged on detector **(a)**, the git-history detector the spec names. The proxy (b) is reported, but no bar is applied to it.
+- For CLAUDE.md, a match means a git commit falls between the previous session's end and this session's start.
+- A repo "with git history" is one where the session cwd resolves to a local checkout that still exists, with at least 1 commit to CLAUDE.md or `.claude/`. G1 only; SWE-chat has no repos.
+- **Bars (spec):** precision ≥ 0.95 for model, version and MCP; recall ≥ 0.80 for CLAUDE.md in repos with git history.
+- **Pre-registered for CLAUDE.md:** the bar is judged on detector **(a)**, the git-history detector the spec names. The proxy (b) is reported, but no bar is applied to it.
 - Wilson 95% CIs. A type with fewer than 10 ground-truth events is reported as "insufficient n", not PASS.
-- *Amendment A2 (2026-12-20, before any Q1 number was computed; no threshold changed):* the instructions-file row above is circular. Detector (a) and its ground truth are the same git log, so recall would be 1.0 by construction and the bar would test nothing. The spec allows ground truth from "the transcript fields themselves", and G1 transcripts have one: the `instructions` attachment, which carries the content of every instructions file that Claude Code loaded.
-  - **Instructions-file ground truth (bar):** between consecutive G1 sessions in the same repo, the content hash of a *project* instructions file changes. A project instructions file is a file with that name inside the session's working tree, not under [private]. Both sessions must carry an instructions record.
-  - **Detector (a), on which the bar is judged:** a commit touching the instructions-file path in that repo, on any branch (`git log --all`), dated between the previous session's start and this session's start.
+- *Amendment A2 (2026-12-20, before any Q1 number was computed; no threshold changed):* the CLAUDE.md row above is circular. Detector (a) and its ground truth are the same git log, so recall would be 1.0 by construction and the bar would test nothing. The spec allows ground truth from "the transcript fields themselves", and G1 transcripts have one: the `instructions` attachment, which carries the content of every CLAUDE.md that Claude Code loaded.
+  - **CLAUDE.md ground truth (bar):** between consecutive G1 sessions in the same repo, the content hash of a *project* CLAUDE.md changes. A project CLAUDE.md is a CLAUDE.md-named file inside the session's working tree, not under [private]. Both sessions must carry an instructions record.
+  - **Detector (a), on which the bar is judged:** a commit touching a `CLAUDE.md` path in that repo, on any branch (`git log --all`), dated between the previous session's start and this session's start.
   - **Detector (b), the proxy:** reported against the same truth.
-  - **Recall ≥ 0.80** is judged in repos with git history, meaning at least one commit ever touched the instructions-file path.
-  - The global `~/.claude` instructions file is reported separately. It is never in "the session's repo", so git cannot see it. That is a product limit, which is reported and not hidden.
+  - **Recall ≥ 0.80** is judged in repos with git history, meaning at least one commit ever touched a CLAUDE.md path.
+  - The global `~/.claude/CLAUDE.md` is reported separately. It is never in "the session's repo", so git cannot see it. That is a product limit, which is reported and not hidden.
   - The circular git-vs-git figure is not reported as a result.
 
 ## Q2
@@ -102,7 +102,7 @@ Recorded before any Q2, Q3 or Q4 number was computed. It resolves ambiguities on
   - Q2 counts them only if they meet the ≥2-sessions/≥7-day rule. Q3 counts them only if they have ≥20 sessions.
   - The report states how many qualify.
 - **Q2 "another event":** any other detector event, of any type, by the same developer whose boundary time falls within ±3 days. A boundary's time is the next session's start. Events of different types at the same boundary count as "another event".
-- **Q2 G1 types:** model, version, MCP (used set), skills, project instructions file (git detector (a), sessions with a resolved repo), and hooks (marker set). SWE-chat types: model, version, MCP and skills.
+- **Q2 G1 types:** model, version, MCP (used set), skills, project CLAUDE.md (git detector (a), sessions with a resolved repo), and hooks (marker set). SWE-chat types: model, version, MCP and skills.
 - **Q3 pooling:** the bar is judged on the pooled set of qualifying developers, meaning SWE-chat developers with ≥20 sessions plus G1. The SWE-chat-only median and G1's own value are also reported.
   - A developer's n for a metric needs ≥2 dev×repo groups with ≥2 sessions, or one group with ≥3. Otherwise the metric is not evaluable for that developer.
 - **Q4 streams:** the spec's "within a developer and task type" governs, so the before and after arms come from one dev×repo stream, ordered by start.
