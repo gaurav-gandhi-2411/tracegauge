@@ -3,8 +3,9 @@
 
 from __future__ import annotations
 
-"""0.17.2 price table: Fable 5.2 / Mythos 5.2, Opus 4.8 without fast mode, four retirements, and
-the 2026-12-17 re-stamp.
+"""0.17.2 price table: Fable 5.2 / Mythos 5.2, Opus 4.8 without fast mode and four retirements.
+The bundled table has moved on since (tests/test_prices_2027_01.py), so the page tests here leave out
+the models added later: every other entry must still match the December page.
 
 Page fixture: the model table plus the "Data residency pricing", "Fast mode pricing" and "Web
 search tool" sections copied verbatim from the saved official page (sha256
@@ -15,6 +16,7 @@ dollar figure is hand-computed from the page's per-MTok rates in the comment abo
 read back from the code under test. No network.
 """
 
+import json
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -29,7 +31,6 @@ from scripts.check_price_table_vs_vendor import (
 )
 from tracegauge._digest import TurnDigest
 from tracegauge.cost import (
-    STALE_THRESHOLD_DAYS,
     _resolve_model,
     check_price_table_staleness,
     compute_turn_cost,
@@ -42,6 +43,12 @@ _PAGE_TEXT = _PAGE.read_text(encoding="utf-8")
 _OCT_PAGE = _FIXTURES / "anthropic_pricing_2026-10-09_excerpt.md"
 _BUNDLED = Path(__file__).resolve().parent.parent / "tracegauge" / "data" / "prices.json"
 _PRICES: dict[str, Any] = load_price_table(_BUNDLED)
+
+_ADDED_LATER = ("claude-opus-5-6", "claude-sonnet-5-6")  # 0.17.3
+_DECEMBER: dict[str, Any] = {
+    **_PRICES,
+    "models": {k: v for k, v in _PRICES["models"].items() if k not in _ADDED_LATER},
+}
 
 _NEW = ("claude-fable-5-2", "claude-mythos-5-2")
 _RETIRED = {
@@ -86,22 +93,26 @@ def _turn(
 
 
 def test_bundled_table_matches_the_december_page_rows() -> None:
-    assert compare_table(_PRICES, parse_vendor_table(_PAGE_TEXT)) == ([], [], [])
+    assert compare_table(_DECEMBER, parse_vendor_table(_PAGE_TEXT)) == ([], [], [])
 
 
 def test_bundled_table_matches_the_december_page_modifiers() -> None:
-    assert compare_modifiers(_PRICES, parse_vendor_modifiers(_PAGE_TEXT)) == ([], [])
+    assert compare_modifiers(_DECEMBER, parse_vendor_modifiers(_PAGE_TEXT)) == ([], [])
 
 
-def test_vendor_check_exits_zero_on_the_bundled_table(capsys: pytest.CaptureFixture[str]) -> None:
-    assert main(["--page", str(_PAGE)]) == 0
+def test_vendor_check_exits_zero_on_the_december_models(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    table = tmp_path / "prices.json"
+    table.write_text(json.dumps(_DECEMBER), encoding="utf-8")
+    assert main(["--page", str(_PAGE), "--prices", str(table)]) == 0
     assert capsys.readouterr().out.startswith("OK: 22 page rows")
 
 
 def test_the_october_page_no_longer_matches_the_bundled_table() -> None:
     # Fable/Mythos 5.2 are absent from the October page; that is case (c), a non-retired entry
     # the page does not list -- the check notices a table/page pairing that drifted.
-    stale = compare_table(_PRICES, parse_vendor_table(_OCT_PAGE.read_text(encoding="utf-8")))[2]
+    stale = compare_table(_DECEMBER, parse_vendor_table(_OCT_PAGE.read_text(encoding="utf-8")))[2]
     assert {s.split(":")[0] for s in stale} == set(_NEW)
 
 
@@ -184,18 +195,3 @@ def test_retired_entries_are_exempt_from_the_staleness_guard() -> None:
     assert flagged.isdisjoint(_RETIRED)
     active = {k for k, v in _PRICES["models"].items() if not v.get("retired")}
     assert flagged == active
-
-
-# --- the re-stamp -------------------------------------------------------------------------------
-
-
-def test_every_active_entry_is_stamped_2026_12_17() -> None:
-    assert _PRICES["as_of"] == "2026-12-17"
-    stamps = {v["as_of"] for v in _PRICES["models"].values() if not v.get("retired")}
-    assert stamps == {"2026-12-17"}
-
-
-def test_freshness_gate_is_green_until_the_threshold() -> None:
-    last_green = date(2026, 12, 17).toordinal() + STALE_THRESHOLD_DAYS
-    assert check_price_table_staleness(_PRICES, today=date.fromordinal(last_green)) == []
-    assert check_price_table_staleness(_PRICES, today=date.fromordinal(last_green + 1)) != []

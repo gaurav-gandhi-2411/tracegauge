@@ -187,11 +187,12 @@ def test_fast_on_a_model_without_fast_rates_is_priced_standard_and_counted(model
     assert (tc.fast_requests, tc.fast_unsupported_requests) == (0, 1)
 
 
-def test_only_the_four_page_models_have_fast_rates() -> None:
+def test_only_the_page_models_have_fast_rates() -> None:
     with_fast = {k for k, v in PRICES["models"].items() if "fast_input_usd_per_mtok" in v}
     assert with_fast == {
         "claude-fable-5-2",
         "claude-mythos-5-2",
+        "claude-opus-5-6",
         "claude-opus-5-5",
         "claude-opus-5",
     }
@@ -248,9 +249,11 @@ def test_the_eligible_model_set_is_4_6_and_later() -> None:
         "claude-opus-4-8",
         "claude-opus-5",
         "claude-opus-5-5",
+        "claude-opus-5-6",
         "claude-sonnet-4-6",
         "claude-sonnet-5",
         "claude-sonnet-5-5",
+        "claude-sonnet-5-6",
         "claude-haiku-5-5",
         "claude-fable-5",
         "claude-fable-5-1",
