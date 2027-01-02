@@ -253,8 +253,8 @@ def _resolve_model(model_str: str, prices: dict[str, Any]) -> tuple[str | None, 
 def cache_read_multiplier(model_entry: dict[str, Any], prices: dict[str, Any]) -> float:
     """Cache-hit price as a multiple of the model's input rate.
 
-    A model entry may carry its own ``cache_read_multiplier`` (0.05 for Opus/Sonnet 5.5, 0.025
-    for Fable/Mythos 5.1); otherwise the table-wide ``cache_multipliers.read`` (0.1) applies.
+    A model entry may carry its own ``cache_read_multiplier`` (0.05 for Opus/Sonnet 5.5 and 5.6, 0.025
+    for Fable/Mythos 5.1 and 5.2); otherwise the table-wide ``cache_multipliers.read`` (0.1) applies.
     Entries without the field are unchanged, so older price tables keep their exact results.
     """
     own = model_entry.get("cache_read_multiplier")
@@ -610,8 +610,8 @@ def compute_session_cost(
         "input, 5-minute at 1.25x; writes whose tier is unspecified are assumed 5-minute "
         f"({unspecified_writes} of {all_writes} cache-write tokens in this session). "
         "Cache read at 0.1x input unless "
-        "the model has its own cache_read_multiplier (0.05x Opus/Sonnet 5.5, 0.025x Fable/"
-        "Mythos 5.1). "
+        "the model has its own cache_read_multiplier (0.05x Opus/Sonnet 5.5 and 5.6, "
+        "0.025x Fable/Mythos 5.1 and 5.2). "
         "Output at full rate. A turn whose model string does not resolve against the "
         "price table is EXCLUDED from total_usd (never priced at a guessed/default "
         "rate, as of 0.10.2) — session flagged approximate when >"

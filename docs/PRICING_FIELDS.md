@@ -29,7 +29,7 @@ record that does carry one is billed correctly, not because they moved a total.
 |---|---|---|---|---|---|
 | `input_tokens` | 32,761 / 82,425 | 32,692 / 82,385 | base input rate | yes | `tracegauge.cost.compute_turn_cost` |
 | `output_tokens` | 32,761 / 82,425 | 32,692 / 82,385 | output rate (thinking tokens are output) | yes | same |
-| `cache_read_input_tokens` | 32,761 / 82,425 | 32,692 / 81,517 | input x 0.1 (0.05 Opus/Sonnet 5.5, 0.025 Fable/Mythos 5.1) | yes (per-model `cache_read_multiplier`) | `tests/test_cost_math.py`, `prices.json` |
+| `cache_read_input_tokens` | 32,761 / 82,425 | 32,692 / 81,517 | input x 0.1 (0.05 Opus/Sonnet 5.5 and 5.6, 0.025 Fable/Mythos 5.1) | yes (per-model `cache_read_multiplier`) | `tests/test_cost_math.py`, `prices.json` |
 | `cache_creation_input_tokens` | 32,761 / 82,425 | 32,683 / 82,378 | = 5m + 1h writes | yes (as the sum of the two rows below) | 5m + 1h == total on 57,651 of 57,651 deduped messages with the breakdown (100.0%) |
 | `cache_creation.ephemeral_5m_input_tokens` | 32,761 / 82,425 | 0 / 82,370 | 5-minute write: 1.25x input | yes | `tests/test_cost_cache_tiers.py` |
 | `cache_creation.ephemeral_1h_input_tokens` | 32,761 / 82,425 | 32,683 / 8 | 1-hour write: **2x input** | yes | 57,052,751 deduped 1h write tokens in the set (56,811,511 main, 241,240 subagent) |
@@ -57,11 +57,11 @@ silently leaving searches out. Web fetch is free (no warning). Code execution st
 container time, which a transcript does not carry, so it keeps its `server_tool_warning`.
 
 **Fast mode.** `usage.speed == "fast"` replaces the input/output rates of the whole request with the model's
-`fast_input_usd_per_mtok` / `fast_output_usd_per_mtok`: Fable 5.2 and Mythos 5.2 $16 / $80, Opus 5.5 $8 / $40,
+`fast_input_usd_per_mtok` / `fast_output_usd_per_mtok`: Fable 5.2 and Mythos 5.2 $16 / $80, Opus 5.6 and 5.5 $8 / $40,
 Opus 5 $10 / $50 per MTok, across the full context window. The prompt-caching multipliers and the geo multiplier stack on top of the
 fast rates: a cache read is the fast input rate x that model's `cache_read_multiplier` (0.025 on Fable/Mythos 5.2,
-0.05 on Opus 5.5, 0.1 on Opus 5), a 5-minute write 1.25x and a 1-hour write 2x the fast input rate. Only those
-four models carry the fields. Opus 4.8 carried them until 0.17.2; the page stopped listing Opus 4.8 fast mode by
+0.05 on Opus 5.6 and 5.5, 0.1 on Opus 5), a 5-minute write 1.25x and a 1-hour write 2x the fast input rate. Only those
+five models carry the fields. Opus 4.8 carried them until 0.17.2; the page stopped listing Opus 4.8 fast mode by
 2026-12-07, so an Opus 4.8 fast record is now priced at the standard rate and counted as below. The page says fast mode "is not available on Claude Opus 4.7 (requests with `speed: "fast"` return an
 error) or Claude Opus 4.6 (requests run at standard speed and are billed at standard rates)", so a record with
 `speed == "fast"` on any model without fast rates is **priced at the standard rate and counted** in
@@ -70,7 +70,7 @@ error) or Claude Opus 4.6 (requests run at standard speed and are billed at stan
 **US-only inference.** `usage.inference_geo == "us"` multiplies *every* token category (input, output, 5-minute
 and 1-hour cache writes, cache reads, and Haiku 5.5's long-context rates) by 1.1 for "Claude 4.6 and later
 models". Which models: each eligible model entry carries `geo_us_multiplier: 1.1`, an explicit list, not a
-version comparison at run time. Decisions: eligible are Opus 4.6, 4.7, 4.8, 5, 5.5; Sonnet 4.6, 5, 5.5; Haiku
+version comparison at run time. Decisions: eligible are Opus 4.6, 4.7, 4.8, 5, 5.5, 5.6; Sonnet 4.6, 5, 5.5, 5.6; Haiku
 5.5; Fable 5, 5.1, 5.2; Mythos 5, 5.1, 5.2. **Not eligible** (priced standard, counted in
 `geo_us_unsupported_requests`, and the page says earlier models reject the parameter): Opus 4.5, 4.1, 4;
 Sonnet 4.5, 4; Haiku 4.5 and 3.5; every retired model. Haiku 4.5 and Sonnet 4.5 are 4.5, which is before 4.6, so
