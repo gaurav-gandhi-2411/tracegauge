@@ -6,12 +6,12 @@ conventions.
 
 A note on version numbers: the published PyPI artifacts are `0.1.0`, `0.3.0`, `0.3.1`, `0.5.0`,
 `0.6.0`, `0.7.0`, `0.7.1`, `0.8.0`, `0.10.0`, `0.10.1`, `0.10.2`, `0.11.0`, `0.11.1`, `0.12.0`,
-`0.12.1`, `0.12.2`, `0.12.3`, `0.12.4`, `0.13.0`, `0.14.0`, `0.15.0`, `0.16.0`, `0.17.0`, `0.17.1`, and `0.17.2` (the current release; the earlier ones confirmed live against PyPI's own JSON API;
+`0.12.1`, `0.12.2`, `0.12.3`, `0.12.4`, `0.13.0`, `0.14.0`, `0.15.0`, `0.16.0`, `0.17.0`, `0.17.1`, `0.17.2`, and `0.17.3` (the current release; the earlier ones confirmed live against PyPI's own JSON API;
 this note previously stopped enumerating at `0.10.2` for four releases running — corrected here
 rather than left standing, per the same "nothing re-checks this note against reality" gap
 RELEASING.md's own incident section already names). Versions `0.2.0` and `0.4.0` were built and
 tagged internally but never published to PyPI. `0.9.0` is built, tested, and committed, but
-**deliberately not published** — see its entry for why (corpus stays dormant). `0.17.2` is the
+**deliberately not published** — see its entry for why (corpus stays dormant). `0.17.3` is the
 **current release**.
 
 `0.12.3`, `0.12.4` and `0.13.0` are **yanked** on PyPI (reason: "ImportError on Python 3.10 (datetime.UTC); fixed in
@@ -20,6 +20,16 @@ installs (`pip install tracegauge`, `tracegauge<0.14`) but not from an exact pin
 still installs, with pip's yanked-release warning. Checked against the real index on 2026-10-09.
 
 ## [Unreleased]
+
+## [0.17.3] - 2027-01-02 — prices for Claude Opus 5.6 and Sonnet 5.6
+
+- **Fixed (prices):** 0.17.2 left Claude Opus 5.6 and Claude Sonnet 5.6 turns unpriced (excluded from
+  `total_usd`, with a note saying so). Claude Code 2.1.354 made them the default Opus and Sonnet on most
+  plans, so sessions on the defaults showed no cost or only part of it. Opus 5.6 is now priced at $4 / $20 per
+  MTok (fast mode $8 / $40) and Sonnet 5.6 at $2 / $10. For both, cache hits are 0.05x the input rate and
+  `inference_geo: "us"` is 1.1x. Dated and suffixed model ids resolve to them.
+- **Changed (prices):** every active entry was re-checked against the official pricing page on
+  2027-01-02 (saved copy, sha256 `04f664db…d7d5c2`); no other rate changed.
 
 ## [0.17.2] - 2026-12-19 — prices for Claude Fable 5.2 and Mythos 5.2; no maintainer email in the package
 
