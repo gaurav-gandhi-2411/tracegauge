@@ -18,6 +18,8 @@ tracegauge reads your Claude Code session transcripts on your own machine and sh
   <img alt="Terminal recording of tracegauge quickstart on the bundled synthetic sample session: a token economy verdict against a labelled synthetic history, one deterministic waste finding and the cost breakdown" src="https://github.com/gaurav-gandhi-2411/tracegauge/raw/master/assets/demo/quickstart.svg">
 </p>
 
+Research: [Can a before/after comparison tell you whether a Claude Code change worked?](https://github.com/gaurav-gandhi-2411/tracegauge/tree/master/research/did-it-work) Two negative results on public data, with the analysis plans and scripts.
+
 ## Install and try it
 
 ```bash
